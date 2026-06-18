@@ -1,0 +1,121 @@
+"""
+Waterfall Report Generator — HTML + JSON output.
+"""
+import json, os
+from datetime import datetime
+
+def generate_json_report(result, output_path):
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    with open(output_path, "w") as f: json.dump(result, f, indent=2, default=str)
+    return output_path
+
+def _fmt(val):
+    if val is None: return "—"
+    try:
+        v = float(val)
+        return f"-${abs(v):,.2f}" if v < 0 else f"${v:,.2f}"
+    except (TypeError, ValueError): return str(val)
+
+def _badge(status):
+    colors = {"OPEN": ("#15803d","#dcfce7"), "REOPENED": ("#15803d","#dcfce7"),
+              "BLOCKED": ("#dc2626","#fef2f2"), "PASS": ("#15803d","#dcfce7"),
+              "TRIGGERED": ("#dc2626","#fef2f2"), "FAIL": ("#dc2626","#fef2f2")}
+    fg, bg = colors.get(str(status), ("#374151","#f3f4f6"))
+    return f'<span style="background:{bg};color:{fg};padding:2px 10px;border-radius:4px;font-weight:600;font-size:0.85em;">{status}</span>'
+
+def generate_html_report(result, output_path):
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    fn = result.get("fund_name","Unknown"); sn = result.get("scenario_name",""); per = result.get("period","")
+    et = result.get("event_type",""); gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    eu = result.get("european",{}); gate = eu.get("gate_status", result.get("gate_status",""))
+    classes = result.get("class_waterfall",{})
+    eu_sec = _class_html(classes) if classes and "classes" in classes else _eu_html(eu)
+    am_sec = _am_html(result.get("american",{}))
+    comp_sec = _kv_section("European vs American", result.get("comparison",{}))
+    claw_sec = _kv_section("Clawback Test", result.get("clawback",{}))
+    exports = result.get("ledger_exports",{})
+
+    html = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Waterfall — {fn} — {sn}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{font-family:'Inter',-apple-system,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6;padding:2rem}}
+.c{{max-width:1000px;margin:0 auto}}
+.hd{{background:#0f172a;color:white;padding:2rem;border-radius:12px;margin-bottom:2rem}}
+.hd h1{{font-size:1.5rem;font-weight:700;margin-bottom:.5rem}}
+.hd .m{{color:#94a3b8;font-size:.9rem}}.hd .m span{{margin-right:1.5rem}}
+.s{{background:white;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;border:1px solid #e2e8f0}}
+.s h2{{font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid #e2e8f0}}
+table{{width:100%;border-collapse:collapse;font-size:.9rem}}
+th{{text-align:left;padding:.6rem .8rem;background:#f8fafc;font-weight:600;color:#475569;border-bottom:2px solid #e2e8f0}}
+td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
+.n{{text-align:right;font-variant-numeric:tabular-nums}}
+.t td{{font-weight:700;background:#f8fafc;border-top:2px solid #e2e8f0}}
+.g{{background:#fffbeb}}
+.kg{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1rem}}
+.k{{background:#f8fafc;border-radius:8px;padding:1rem;text-align:center}}
+.k .l{{font-size:.8rem;color:#64748b;margin-bottom:.25rem}}.k .v{{font-size:1.4rem;font-weight:700;color:#0f172a}}
+.ft{{text-align:center;color:#94a3b8;font-size:.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0}}
+</style></head><body><div class="c">
+<div class="hd"><h1>{fn}</h1><div class="m">
+<span>Scenario: <strong>{sn}</strong></span><span>Period: <strong>{per}</strong></span>
+<span>Event: <strong>{et}</strong></span><span>Gate: {_badge(gate)}</span></div></div>
+<div class="kg">
+<div class="k"><div class="l">Total Distributed</div><div class="v">{_fmt(result.get('total_distributed'))}</div></div>
+<div class="k"><div class="l">LP Take-Away</div><div class="v">{_fmt(result.get('total_lp'))}</div></div>
+<div class="k"><div class="l">GP Carry</div><div class="v">{_fmt(result.get('total_gp'))}</div></div>
+<div class="k"><div class="l">Tie-Out</div><div class="v">{_badge('PASS' if abs(float(result.get('tie_out',0))) < 1 else 'FAIL')}</div></div>
+</div>
+{eu_sec}{am_sec}{comp_sec}{claw_sec}
+<div class="s"><h2>Ledger Exports</h2><table>
+<tr><td>dist_total (LP)</td><td class="n">{_fmt(exports.get('dist_total_lp'))}</td></tr>
+<tr><td>carry_total (GP)</td><td class="n">{_fmt(exports.get('carry_total_gp'))}</td></tr>
+<tr><td>Gate</td><td>{_badge(gate)}</td></tr></table></div>
+<div class="ft">Generated {gen} · Waterfall Engine v1.0.0 · Compute only — never moves money</div>
+</div></body></html>"""
+    with open(output_path, "w") as f: f.write(html)
+    return output_path
+
+def _eu_html(eu):
+    if not eu: return ""
+    rows = [("Proceeds",eu.get("proceeds")),("Cum. proceeds",eu.get("cum_realised_proceeds")),
+            ("Cum. gain/(loss)",eu.get("cum_realised_gain_loss")),
+            ("Tier 1 — ROC → LP",eu.get("tier1_roc_to_lp")),("  LP unreturned after",eu.get("lp_unreturned_after")),
+            ("Tier 2 — Preferred → LP",eu.get("tier2_preferred"))]
+    tb = "".join(f"<tr><td>{l}</td><td class='n'>{_fmt(v)}</td></tr>" for l,v in rows)
+    tb += f'<tr class="g"><td>Loss-Recoupment Gate</td><td class="n">{_badge(eu.get("gate_status",""))}</td></tr>'
+    tb += f"<tr><td>Tier 3 — GP Catch-Up</td><td class='n'>{_fmt(eu.get('tier3_gp_catchup'))}</td></tr>"
+    tb += f"<tr><td>Tier 4 — LP (80%)</td><td class='n'>{_fmt(eu.get('tier4_lp_portion'))}</td></tr>"
+    tb += f"<tr><td>Tier 4 — GP (20%)</td><td class='n'>{_fmt(eu.get('tier4_gp_portion'))}</td></tr>"
+    tb += f'<tr class="t"><td>TOTAL TO LPs</td><td class="n">{_fmt(eu.get("total_to_lp"))}</td></tr>'
+    tb += f'<tr class="t"><td>TOTAL GP CARRY</td><td class="n">{_fmt(eu.get("total_gp_carry"))}</td></tr>'
+    tb += f'<tr class="t"><td>TIE-OUT</td><td class="n">{_fmt(eu.get("tie_out"))}</td></tr>'
+    return f'<div class="s"><h2>European Waterfall (Whole-Fund — Booked)</h2><table>{tb}</table></div>'
+
+def _class_html(cw):
+    cls = cw.get("classes",{}); ft = cw.get("fund_total",{}); gate = cw.get("gate_status","")
+    cn = list(cls.keys()); hd = "".join(f"<th class='n'>{c}</th>" for c in cn) + "<th class='n'>Fund Total</th>"
+    def row(l,f,t=False):
+        c = ' class="t"' if t else ""
+        cells = "".join(f"<td class='n'>{_fmt(cls[n].get(f))}</td>" for n in cn)
+        cells += f"<td class='n'>{_fmt(ft.get(f,sum(float(cls[n].get(f,0)) for n in cn)))}</td>"
+        return f"<tr{c}><td>{l}</td>{cells}</tr>"
+    tb = row("Invested capital","invested_capital")+row("Proceeds","proceeds_pro_rata")
+    tb += row("Preferred","preferred_return")+row("1. ROC → LP","tier1_roc")+row("2. Pref → LP","tier2_pref")
+    tb += row("  Profit after ROC+pref","profit_after_roc_pref")
+    tb += f'<tr class="g"><td>Gate</td>'+"".join(f"<td class='n'>{_badge(gate)}</td>" for _ in cn)+f"<td class='n'>{_badge(gate)}</td></tr>"
+    tb += row("3. GP Catch-Up","tier3_gp_catchup")+row("4. Mgmt Fees","tier4_mgmt_fees")
+    tb += row("  Residual","residual_carry_base")+row("  Carry → GP","carry_to_gp")+row("  Carry → LP","carry_to_lp")
+    tb += row("GP Take-Away","gp_take_away",True)+row("LP Take-Away","lp_take_away",True)
+    tb += row("Total","total_distributed",True)+row("Tie-Out","tie_out")
+    return f'<div class="s"><h2>Class-Level European Waterfall</h2><table><thead><tr><th>Line</th>{hd}</tr></thead><tbody>{tb}</tbody></table></div>'
+
+def _am_html(am):
+    if not am: return ""
+    tb = "".join(f"<tr><td>{k.replace('_',' ').title()}</td><td class='n'>{_fmt(v) if isinstance(v,(int,float)) else str(v)}</td></tr>" for k,v in am.items() if k != "deal")
+    return f'<div class="s"><h2>American Waterfall — {am.get("deal","")} (Comparison Only)</h2><table>{tb}</table></div>'
+
+def _kv_section(title, d):
+    if not d: return ""
+    tb = "".join(f"<tr><td>{k.replace('_',' ').title()}</td><td class='n'>{_badge(v) if 'verdict' in k else _fmt(v)}</td></tr>" for k,v in d.items())
+    return f'<div class="s"><h2>{title}</h2><table>{tb}</table></div>'
