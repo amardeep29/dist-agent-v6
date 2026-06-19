@@ -5,7 +5,7 @@
     "email": "aman@agiready.com"
   },
   "metadata": {
-    "description": "Distribution Agent — Waterfall engine + per-LP distribution pipeline for PE fund operations. Covers European/American waterfall with class-level bifurcation, clawback testing, and a 12-step distribution workflow (intake, validation, allocation, JE booking, diff review, notices, approval, payment, reconciliation, close). All math is deterministic Python Decimal.",
+    "description": "Distribution Agent — Waterfall engine + per-LP distribution pipeline for PE fund operations. Covers European/American waterfall with class-level bifurcation, clawback testing, and a 12-step distribution workflow.",
     "version": "1.0.0"
   },
   "plugins": [
@@ -18,20 +18,20 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/dist-agent:main",
-        "./skills/dist-agent:wf-engine",
-        "./skills/dist-agent:wf-verify",
-        "./skills/dist-agent:dd-audit-log",
-        "./skills/dist-agent:dd-intake",
-        "./skills/dist-agent:dd-validation",
-        "./skills/dist-agent:dd-allocation-calc",
-        "./skills/dist-agent:dd-allocation-diff",
-        "./skills/dist-agent:dd-je-booking",
-        "./skills/dist-agent:dd-notice-draft",
-        "./skills/dist-agent:dd-approval",
-        "./skills/dist-agent:dd-payment",
-        "./skills/dist-agent:dd-reconcile",
-        "./skills/dist-agent:dd-close"
+        "./skills/main",
+        "./skills/wf-engine",
+        "./skills/wf-verify",
+        "./skills/dd-audit-log",
+        "./skills/dd-intake",
+        "./skills/dd-validation",
+        "./skills/dd-allocation-calc",
+        "./skills/dd-allocation-diff",
+        "./skills/dd-je-booking",
+        "./skills/dd-notice-draft",
+        "./skills/dd-approval",
+        "./skills/dd-payment",
+        "./skills/dd-reconcile",
+        "./skills/dd-close"
       ]
     }
   ]
