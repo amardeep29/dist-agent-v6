@@ -1,0 +1,10 @@
+{
+  "name": "dist-agent",
+  "version": "1.0.0",
+  "description": "Distribution Agent — Waterfall engine + per-LP distribution pipeline for PE fund operations. Covers European/American waterfall with class-level bifurcation, clawback testing, and a 12-step distribution workflow (intake → validation → allocation → JE booking → diff verification → notice drafting → approval → payment → reconciliation → close).",
+  "author": {
+    "name": "AGI Ready Inc.",
+    "email": "aman@agiready.com"
+  },
+  "repository": "https://github.com/amardeep29/dist-agent"
+}
