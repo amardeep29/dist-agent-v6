@@ -1,0 +1,21 @@
+{
+  "name": "dist-agent",
+  "owner": {
+    "name": "AGI Ready Inc.",
+    "email": "aman@agiready.com"
+  },
+  "metadata": {
+    "description": "Distribution Agent — Waterfall engine + per-LP distribution pipeline for PE fund operations.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "dist-agent",
+      "description": "Distribution Agent — Waterfall engine + per-LP distribution pipeline for PE fund operations. Covers European/American waterfall with class-level bifurcation, clawback testing, and a 12-step distribution workflow.",
+      "author": {
+        "name": "AGI Ready Inc."
+      },
+      "source": "./"
+    }
+  ]
+}
