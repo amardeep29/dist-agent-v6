@@ -141,3 +141,31 @@ The engine is tested against two xlsx files from the build pack:
 | `dist-agent:dd-payment` | Wire file generation (balance check HARD STOP) |
 | `dist-agent:dd-reconcile` | Settlement matching + EOD dashboard |
 | `dist-agent:dd-close` | Archive, capital accounts, NAV, clawback |
+
+
+
+## HTML Verification Report (MANDATORY)
+
+Every execution of the main orchestrator MUST produce `<output_dir>/<dist_id>_main_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="main-orchestrator",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"event_type": event_type, "dist_id": dist_id, "fund_id": fund_id, "workflow_path": workflow_path, "intake_mode": intake_mode},
+    outputs={"steps_completed": steps_completed, "final_gate": final_gate, "artifacts": list(artifact_paths.keys())},
+    checks=[
+        {"name": "Workflow routing", "status": routing_status, "detail": f"Path: {workflow_path}"},
+        {"name": "All hard-stop gates", "status": final_gate, "detail": f"{steps_completed} steps completed"},
+        {"name": "Audit chain integrity", "status": chain_result["valid"] and "PASS" or "FAIL", "detail": f"{chain_result['events']} events logged"},
+    ],
+    gate_status=final_gate,
+    output_path=f"{output_dir}/{dist_id}_main_verification.html",
+    audit_hash=audit_hash
+)
+```
+
+This report is the **human-readable verification artifact** for the complete workflow run. It must be generated even when a step ends in HARD_STOP — inspectors need to see what failed and why.

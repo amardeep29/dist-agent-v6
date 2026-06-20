@@ -63,3 +63,31 @@ Each event: `hash = SHA-256(previous_hash + canonical_json(event))`. First event
 ## Output
 
 `./out/<dist_id>/audit/dd_audit.json` — collected by `dd-close` into the archive bundle.
+
+
+
+## HTML Verification Report (MANDATORY)
+
+Every execution MUST also produce `<output_dir>/<dist_id>_dd_audit_log_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="dd-audit-log",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"phase": phase, "actor": actor, "event_type": event_type},
+    outputs={"sequence": event["sequence"], "hash": event["hash"][:24], "chain_length": chain_length},
+    checks=[
+        {"name": "Hash chain integrity", "status": chain_result["valid"] and "PASS" or "FAIL", "detail": f"{chain_result['events']} events, chain {'valid' if chain_result['valid'] else 'BROKEN'}"},
+        {"name": "Schema validation", "status": "PASS" if schema_valid else "FAIL", "detail": "All required fields present" if schema_valid else "Missing fields"},
+        {"name": "Timestamp monotonic", "status": "PASS" if ts_monotonic else "FAIL", "detail": "Timestamps strictly increasing"},
+    ],
+    gate_status="PASS" if chain_result["valid"] else "FAIL",
+    output_path=f"{output_dir}/{dist_id}_dd_audit_log_verification.html",
+    audit_hash=event["hash"]
+)
+```
+
+This report is the **human-readable verification artifact** for this step. It must be generated even when the step ends in HARD_STOP — inspectors need to see what failed and why.

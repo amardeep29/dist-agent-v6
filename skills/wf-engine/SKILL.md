@@ -101,3 +101,31 @@ log_end(audit_path, fund_id, dist_id, "COMPLETE", gate_status)
 ## Exception handling
 
 If any class has negative proceeds (impairment), the loss-recoupment gate fires and the clawback test is mandatory. If clawback_owed > 0, this is a SOFT exception — surface to human, do not auto-deduct.
+
+
+
+## HTML Verification Report (MANDATORY)
+
+In addition to `waterfall_report.html`, every execution MUST also produce `<output_dir>/<dist_id>_wf_engine_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="wf-engine",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"scenario": scenario_name, "event_type": event_type, "num_classes": len(fund_data["classes"]), "num_deals": len(fund_data["deals"])},
+    outputs={"total_distributed": result.get("total_distributed"), "total_lp": result.get("total_lp"), "total_gp": result.get("total_gp"), "gate_status": gate_status, "tie_out": result.get("tie_out")},
+    checks=[
+        {"name": "Tie-out (LP+GP=Total)", "status": "PASS" if abs(float(result.get("tie_out",0))) < 1 else "FAIL", "detail": f"Variance: ${abs(float(result.get('tie_out',0))):,.2f}"},
+        {"name": "Class totals match", "status": class_check_status, "detail": class_check_detail},
+        {"name": "Handoff emitted", "status": "PASS" if handoff_path else "FAIL", "detail": handoff_path or "Not generated"},
+    ],
+    gate_status=gate_status,
+    output_path=f"{output_dir}/{dist_id}_wf_engine_verification.html",
+    audit_hash=audit_hash
+)
+```
+
+This report is the **human-readable verification artifact** for this step. It must be generated even when the step ends in HARD_STOP — inspectors need to see what failed and why.

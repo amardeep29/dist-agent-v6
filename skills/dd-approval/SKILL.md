@@ -29,3 +29,32 @@ Actions: approve, forward, reject, hold. Blocked if diff gate ≠ PASS or valida
 
 ## Stage 2: GP Dual Sign-off
 Two authorized GP signatories must approve → FULLY_APPROVED.
+
+
+
+## HTML Verification Report (MANDATORY)
+
+Every execution MUST also produce `<output_dir>/<dist_id>_dd_approval_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="dd-approval",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"dist_id": dist_id, "approval_stage": current_stage, "diff_gate": diff_gate, "validation_gate": validation_gate},
+    outputs={"approval_status": apr["status"], "admin_decision": apr.get("admin_decision"), "gp_approvals": apr.get("gp_approval_count", 0)},
+    checks=[
+        {"name": "Diff gate PASS", "status": "PASS" if diff_gate == "PASS" else "HARD_STOP", "detail": f"Diff gate: {diff_gate}"},
+        {"name": "Validation gate clear", "status": "PASS" if validation_gate != "HARD_STOP" else "HARD_STOP", "detail": f"Validation: {validation_gate}"},
+        {"name": "Fund admin approved", "status": "PASS" if apr.get("admin_decision") == "approve" else "PENDING", "detail": f"Admin: {apr.get('admin_decision', 'pending')}"},
+        {"name": "GP dual sign-off", "status": "PASS" if apr.get("gp_approval_count", 0) >= 2 else "PENDING", "detail": f"{apr.get('gp_approval_count', 0)}/2 GP signatures"},
+    ],
+    gate_status=apr["status"],
+    output_path=f"{output_dir}/{dist_id}_dd_approval_verification.html",
+    audit_hash=audit_hash
+)
+```
+
+This report is the **human-readable verification artifact** for this step. It must be generated even when the step ends in HARD_STOP — inspectors need to see what failed and why.

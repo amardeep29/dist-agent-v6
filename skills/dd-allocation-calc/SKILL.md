@@ -50,3 +50,27 @@ result = per_lp_bifurcation(None, lp_register, roc_only_amount=Decimal("99360000
   "tie_out_pass": true
 }
 ```
+
+
+
+## HTML Verification Report (MANDATORY)
+
+Every execution MUST also produce `<output_dir>/<dist_id>_dd_allocation_calc_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="dd-allocation-calc",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"distribution_type": result["distribution_type"], "lp_count": result["lp_count"], "num_classes": len(result.get("class_subtotals", {}))},
+    outputs={"lp_take_away": result["fund_total"]["lp_take_away"], "gp_take_away": result["fund_total"].get("gp_take_away", 0), "tie_out_pass": result["tie_out_pass"]},
+    checks=[{"name": r["check"], "status": r["status"], "detail": f"Variance: ${r['variance']:,.2f}"} for r in result["reconciliation"]],
+    gate_status="PASS" if result["tie_out_pass"] else "HARD_STOP",
+    output_path=f"{output_dir}/{dist_id}_dd_allocation_calc_verification.html",
+    audit_hash=audit_hash
+)
+```
+
+This report is the **human-readable verification artifact** for this step. It must be generated even when the step ends in HARD_STOP — inspectors need to see what failed and why.

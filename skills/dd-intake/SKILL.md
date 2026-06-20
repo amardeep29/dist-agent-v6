@@ -37,3 +37,30 @@ All modes normalize into the same work order schema with `status: ACCEPTED | REJ
 ## Output
 
 `<dist_id>_work_order.json`
+
+
+
+## HTML Verification Report (MANDATORY)
+
+Every execution MUST also produce `<output_dir>/<dist_id>_dd_intake_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="dd-intake",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"mode": mode, "source": source_path or "manual", "distribution_type": wo.get("distribution_type")},
+    outputs={"work_order_status": wo["status"], "dist_id": wo["dist_id"], "distribution_type": wo["distribution_type"], "lp_count": wo.get("lp_count", "N/A")},
+    checks=[
+        {"name": "Schema validation", "status": "PASS" if wo["status"] == "ACCEPTED" else "FAIL", "detail": "All required fields present" if wo["status"] == "ACCEPTED" else "Missing fields"},
+        {"name": "Source hash verified", "status": "PASS" if source_hash else "FAIL", "detail": f"SHA-256: {source_hash[:16]}..." if source_hash else "No hash"},
+    ],
+    gate_status="PASS" if wo["status"] == "ACCEPTED" else "FAIL",
+    output_path=f"{output_dir}/{dist_id}_dd_intake_verification.html",
+    audit_hash=audit_hash
+)
+```
+
+This report is the **human-readable verification artifact** for this step. It must be generated even when the step ends in HARD_STOP — inspectors need to see what failed and why.

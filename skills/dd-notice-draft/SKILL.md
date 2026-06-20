@@ -26,3 +26,31 @@ Side Letter = Yes LPs get: capital account walk, IRR, TVPI, DPI, commitment, cal
 
 ## Output
 `<dist_id>_notices.json` with `notices[]` and `ilpa_statements[]`.
+
+
+
+## HTML Verification Report (MANDATORY)
+
+Every execution MUST also produce `<output_dir>/<dist_id>_dd_notice_draft_verification.html`:
+
+```python
+from dist_core.report import generate_step_verification_html
+
+generate_step_verification_html(
+    step_name="dd-notice-draft",
+    dist_id=dist_id,
+    fund_name=fund_name,
+    inputs={"dist_id": dist_id, "value_date": value_date, "period": period, "side_letter_lps": len(side_letter_lps)},
+    outputs={"notices_generated": len(result["notices"]), "ilpa_statements": len(result.get("ilpa_statements", [])), "total_net_distributed": sum(n["net_pay"] for n in result["notices"])},
+    checks=[
+        {"name": "All LPs covered", "status": "PASS" if len(result["notices"]) == lp_count else "FAIL", "detail": f"{len(result['notices'])}/{lp_count} LPs have notices"},
+        {"name": "ILPA for side-letter LPs", "status": "PASS" if ilpa_count >= len(side_letter_lps) else "FAIL", "detail": f"{ilpa_count}/{len(side_letter_lps)} ILPA statements generated"},
+        {"name": "Net amounts reconcile", "status": "PASS" if net_reconciled else "FAIL", "detail": f"Notice total: ${notice_total:,.2f} vs Allocation total: ${alloc_total:,.2f}"},
+    ],
+    gate_status="PASS" if all_checks_pass else "FAIL",
+    output_path=f"{output_dir}/{dist_id}_dd_notice_draft_verification.html",
+    audit_hash=audit_hash
+)
+```
+
+This report is the **human-readable verification artifact** for this step. It must be generated even when the step ends in HARD_STOP — inspectors need to see what failed and why.

@@ -19,7 +19,8 @@ def _fmt(val):
 def _badge(status):
     colors = {"OPEN": ("#15803d","#dcfce7"), "REOPENED": ("#15803d","#dcfce7"),
               "BLOCKED": ("#dc2626","#fef2f2"), "PASS": ("#15803d","#dcfce7"),
-              "TRIGGERED": ("#dc2626","#fef2f2"), "FAIL": ("#dc2626","#fef2f2")}
+              "TRIGGERED": ("#dc2626","#fef2f2"), "FAIL": ("#dc2626","#fef2f2"),
+              "HARD_STOP": ("#dc2626","#fef2f2"), "SOFT_STOP": ("#d97706","#fffbeb")}
     fg, bg = colors.get(str(status), ("#374151","#f3f4f6"))
     return f'<span style="background:{bg};color:{fg};padding:2px 10px;border-radius:4px;font-weight:600;font-size:0.85em;">{status}</span>'
 
@@ -75,6 +76,99 @@ td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
 </div></body></html>"""
     with open(output_path, "w") as f: f.write(html)
     return output_path
+
+
+# ── Universal Step Verification HTML ──────────────────────────────────────────
+
+def generate_step_verification_html(step_name, dist_id, fund_name, inputs, outputs,
+                                     checks, gate_status, output_path, audit_hash=None):
+    """
+    Generate a universal step-level HTML verification report.
+
+    Args:
+        step_name:   Skill / workflow step name (e.g. "dd-intake")
+        dist_id:     Distribution or workflow run ID
+        fund_name:   Human-readable fund name
+        inputs:      dict of input parameters
+        outputs:     dict of output values
+        checks:      list of {"name": str, "status": "PASS"|"FAIL"|..., "detail": str}
+        gate_status: Overall gate status for this step
+        output_path: Where to write the HTML file
+        audit_hash:  Optional audit-log hash for this event
+    Returns:
+        output_path
+    """
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Build inputs table
+    inp_rows = "".join(
+        f"<tr><td>{k}</td><td class='n'>{_fmt(v) if isinstance(v, (int, float)) else str(v)}</td></tr>"
+        for k, v in (inputs or {}).items()
+    )
+
+    # Build outputs table
+    out_rows = "".join(
+        f"<tr><td>{k}</td><td class='n'>{_fmt(v) if isinstance(v, (int, float)) else str(v)}</td></tr>"
+        for k, v in (outputs or {}).items()
+    )
+
+    # Build checks table
+    chk_rows = "".join(
+        f"<tr><td>{c.get('name','')}</td><td>{_badge(c.get('status',''))}</td><td>{c.get('detail','')}</td></tr>"
+        for c in (checks or [])
+    )
+
+    pass_count = sum(1 for c in (checks or []) if c.get("status") == "PASS")
+    total_count = len(checks or [])
+
+    audit_card = ""
+    if audit_hash:
+        audit_card = (
+            f"<div class='k'><div class='l'>Audit Hash</div>"
+            f"<div class='v' style='font-size:.65rem;word-break:break-all'>{audit_hash[:24]}…</div></div>"
+        )
+
+    html = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Verification — {step_name} — {dist_id}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{font-family:'Inter',-apple-system,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6;padding:2rem}}
+.c{{max-width:900px;margin:0 auto}}
+.hd{{background:#0f172a;color:white;padding:2rem;border-radius:12px;margin-bottom:2rem}}
+.hd h1{{font-size:1.5rem;font-weight:700;margin-bottom:.5rem}}
+.hd .m{{color:#94a3b8;font-size:.9rem}}.hd .m span{{margin-right:1.5rem}}
+.s{{background:white;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;border:1px solid #e2e8f0}}
+.s h2{{font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid #e2e8f0}}
+table{{width:100%;border-collapse:collapse;font-size:.9rem}}
+th{{text-align:left;padding:.6rem .8rem;background:#f8fafc;font-weight:600;color:#475569;border-bottom:2px solid #e2e8f0}}
+td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
+.n{{text-align:right;font-variant-numeric:tabular-nums}}
+.kg{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1rem}}
+.k{{background:#f8fafc;border-radius:8px;padding:1rem;text-align:center}}
+.k .l{{font-size:.8rem;color:#64748b;margin-bottom:.25rem}}.k .v{{font-size:1.3rem;font-weight:700;color:#0f172a}}
+.ft{{text-align:center;color:#94a3b8;font-size:.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0}}
+</style></head><body><div class="c">
+<div class="hd"><h1>Step Verification: {step_name}</h1><div class="m">
+<span>Fund: <strong>{fund_name}</strong></span><span>Dist ID: <strong>{dist_id}</strong></span>
+<span>Generated: <strong>{gen}</strong></span></div></div>
+<div class="kg">
+<div class="k"><div class="l">Step</div><div class="v">{step_name}</div></div>
+<div class="k"><div class="l">Gate Status</div><div class="v">{_badge(gate_status)}</div></div>
+<div class="k"><div class="l">Checks</div><div class="v">{pass_count}/{total_count} PASS</div></div>
+{audit_card}
+</div>
+<div class="s"><h2>Inputs</h2><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+<tbody>{inp_rows if inp_rows else "<tr><td colspan='2'>No inputs recorded</td></tr>"}</tbody></table></div>
+<div class="s"><h2>Verification Checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+<tbody>{chk_rows if chk_rows else "<tr><td colspan='3'>No checks recorded</td></tr>"}</tbody></table></div>
+<div class="s"><h2>Outputs</h2><table><thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>{out_rows if out_rows else "<tr><td colspan='2'>No outputs recorded</td></tr>"}</tbody></table></div>
+<div class="ft">Distribution Agent v1.0.0 · Step verification · Compute only — never moves money{' · Audit: ' + audit_hash[:16] + '…' if audit_hash else ''}</div>
+</div></body></html>"""
+    with open(output_path, "w") as f: f.write(html)
+    return output_path
+
 
 def _eu_html(eu):
     if not eu: return ""
