@@ -10,3 +10,4 @@ build/
 .venv/
 out/
 audit/
+output/
