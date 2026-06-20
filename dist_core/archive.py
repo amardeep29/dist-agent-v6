@@ -92,7 +92,8 @@ _FILENAME_RE = re.compile(r".+\.[A-Za-z0-9]{1,8}$")
 # bundle even if they happen to land inside run_dir. The pipeline places scratch
 # as a SIBLING of run_dir, but we defend in depth: any such dir encountered
 # while walking run_dir is pruned.
-_SCRATCH_DIR_NAMES = {"scratch", "_scratch", "intermediate", "_intermediate", "tmp", "_tmp"}
+_SCRATCH_DIR_NAMES = {"scratch", "_scratch", "intermediate", "_intermediate", "tmp", "_tmp",
+                      "audit"}
 
 
 # ── Hashing helpers (Decimal-free, plain bytes) ──────────────────────────────
@@ -143,7 +144,7 @@ def _classify(filename):
     # 05 — worksheets
     if name.startswith("waterfall_"):
         return "05_Worksheets"
-    if stem in ("validation_report", "allocation_diff"):
+    if stem in ("validation_report", "allocation_diff", "handoff_summary"):
         return "05_Worksheets"
 
     # 06 — audit trail
