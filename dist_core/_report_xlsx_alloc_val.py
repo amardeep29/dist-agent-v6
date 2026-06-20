@@ -15,6 +15,8 @@ from openpyxl.styles import (
 )
 from openpyxl.utils import get_column_letter
 
+from dist_core.report import _is_gp_key
+
 
 # ── Shared style constants ──────────────────────────────────────────────────
 
@@ -109,7 +111,7 @@ def _apply_border(ws, row, col_count):
 
 def generate_allocation_xlsx(dist_id, fund_name, distribution_type,
                              lp_allocations, class_totals, fund_totals,
-                             output_path, audit_hash=None):
+                             output_path, audit_hash=None, *, show_gp=False):
     """
     Generate a per-LP allocation schedule workbook (.xlsx).
 
@@ -127,6 +129,11 @@ def generate_allocation_xlsx(dist_id, fund_name, distribution_type,
     """
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     cols = _pick_cols(distribution_type)
+
+    # GP redaction: drop GP economics columns unless show_gp=True
+    if not show_gp:
+        cols = [c for c in cols if not _is_gp_key(c[0])]
+
     col_count = len(cols)
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 

@@ -14,6 +14,8 @@ from openpyxl.styles import (
     Font, PatternFill, Alignment, Border, Side, numbers,
 )
 
+from dist_core._report_tult import _is_gp_je_line
+
 
 # ── Shared style constants ──────────────────────────────────────────────────
 
@@ -100,7 +102,7 @@ def _apply_data_border(ws, row, col_start, col_end):
 
 def generate_tult_receivable_xlsx(dist_id, fund_name, distribution_type,
                                   je_lines, je_totals, value_date,
-                                  output_path, audit_hash=None):
+                                  output_path, audit_hash=None, *, show_gp=False):
     """
     Generate a TULT Distribution Payable Journal Entry XLSX workbook.
 
@@ -122,6 +124,15 @@ def generate_tult_receivable_xlsx(dist_id, fund_name, distribution_type,
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = je_lines or []
     totals = je_totals or {}
+
+    # GP redaction: drop GP payable credit lines + matching debit legs and recompute
+    # the displayed totals from only the shown LP-facing lines so the JE still foots.
+    if not show_gp:
+        lines = [ln for ln in lines if not _is_gp_je_line(ln)]
+        totals = {
+            "total_debit": sum(float(ln.get("debit", 0) or 0) for ln in lines),
+            "total_credit": sum(float(ln.get("credit", 0) or 0) for ln in lines),
+        }
 
     wb = Workbook()
     ws = wb.active
@@ -207,7 +218,7 @@ def generate_tult_receivable_xlsx(dist_id, fund_name, distribution_type,
 
 def generate_tult_settlement_xlsx(dist_id, fund_name, settlement_lines,
                                    settlement_totals, settlement_date,
-                                   output_path, audit_hash=None):
+                                   output_path, audit_hash=None, *, show_gp=False):
     """
     Generate a TULT Cash Settlement Journal Entry XLSX workbook.
 
@@ -229,6 +240,15 @@ def generate_tult_settlement_xlsx(dist_id, fund_name, settlement_lines,
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = settlement_lines or []
     totals = settlement_totals or {}
+
+    # GP redaction: drop any GP-facing settlement legs and recompute displayed
+    # totals from only the shown lines unless show_gp=True.
+    if not show_gp:
+        lines = [ln for ln in lines if not _is_gp_je_line(ln)]
+        totals = {
+            "total_debit": sum(float(ln.get("debit", 0) or 0) for ln in lines),
+            "total_credit": sum(float(ln.get("credit", 0) or 0) for ln in lines),
+        }
 
     wb = Workbook()
     ws = wb.active
@@ -327,7 +347,7 @@ def generate_tult_settlement_xlsx(dist_id, fund_name, settlement_lines,
 # ============================================================================
 
 def generate_eod_xlsx(dist_id, fund_name, report_date, lp_statuses,
-                      summary, output_path, audit_hash=None):
+                      summary, output_path, audit_hash=None, *, show_gp=False):
     """
     Generate an End-of-Day Reconciliation XLSX workbook.
 

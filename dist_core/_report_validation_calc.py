@@ -8,7 +8,7 @@ Two specialised dashboards that complement the core waterfall report:
 import os
 from datetime import datetime
 
-from dist_core.report import _fmt, _badge, _smart_val, _is_monetary
+from dist_core.report import _fmt, _badge, _smart_val, _is_monetary, _is_gp_key
 
 
 # ── Shared CSS (mirrors report.py styling exactly) ────────────────────────────
@@ -161,7 +161,7 @@ def _pick_cols(distribution_type):
 def generate_calculation_report_html(dist_id, fund_name, distribution_type,
                                       lp_allocations, class_totals,
                                       fund_totals, output_path,
-                                      audit_hash=None):
+                                      audit_hash=None, *, show_gp=False):
     """
     Generate a per-LP allocation schedule (waterfall breakdown).
 
@@ -181,6 +181,10 @@ def generate_calculation_report_html(dist_id, fund_name, distribution_type,
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     cols = _pick_cols(distribution_type)
+
+    # GP redaction: drop GP economics columns unless show_gp=True
+    if not show_gp:
+        cols = [c for c in cols if not _is_gp_key(c[0])]
 
     # ── Table header ──
     th_cells = "".join(
@@ -270,6 +274,13 @@ def generate_calculation_report_html(dist_id, fund_name, distribution_type,
     lp_take = fund_totals.get("total_lp") if fund_totals else None
     gp_carry = fund_totals.get("gp_carry") if fund_totals else None
 
+    # GP redaction: only render the GP Carry KPI card when show_gp=True
+    gp_kpi_card = (
+        f'<div class="k"><div class="l">GP Carry</div>'
+        f'<div class="v">{_fmt(gp_carry)}</div></div>'
+        if show_gp else ""
+    )
+
     audit_card = ""
     if audit_hash:
         audit_card = (
@@ -289,7 +300,7 @@ def generate_calculation_report_html(dist_id, fund_name, distribution_type,
 <div class="kg">
 <div class="k"><div class="l">Total Distributed</div><div class="v">{_fmt(total_distributed)}</div></div>
 <div class="k"><div class="l">LP Take-Away</div><div class="v">{_fmt(lp_take)}</div></div>
-<div class="k"><div class="l">GP Carry</div><div class="v">{_fmt(gp_carry)}</div></div>
+{gp_kpi_card}
 <div class="k"><div class="l">Tie-Out</div><div class="v">{_badge(tie_status)}</div></div>
 {audit_card}
 </div>

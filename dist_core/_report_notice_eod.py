@@ -70,7 +70,7 @@ _CSS_EOD = """
 # ==============================================================================
 
 def generate_notice_html(dist_id, fund_name, lp_name, lp_entity,
-                         notice_data, output_path, audit_hash=None):
+                         notice_data, output_path, audit_hash=None, *, show_gp=False):
     """
     Generate a formal per-LP Distribution Notice (letter-style HTML).
 
@@ -95,11 +95,16 @@ def generate_notice_html(dist_id, fund_name, lp_name, lp_entity,
     # -- Allocation rows (waterfall vs ROC-only) --
     is_waterfall = any(nd.get(k) for k in ("preferred_return", "lp_carry"))
 
+    # GP redaction: the LP carry figure is an LP-facing amount and is always kept,
+    # but its label only carries the full "LP Carried Interest" wording when GP
+    # economics are being shown; otherwise it reads "LP Carry" so no GP token leaks.
+    lp_carry_label = "LP Carried Interest" if show_gp else "LP Carry"
+
     if is_waterfall:
         alloc_rows = (
             f"<tr><td>Return of Capital (ROC)</td><td class='n'>{_fmt(nd.get('roc'))}</td></tr>"
             f"<tr><td>Preferred Return</td><td class='n'>{_fmt(nd.get('preferred_return'))}</td></tr>"
-            f"<tr><td>LP Carried Interest</td><td class='n'>{_fmt(nd.get('lp_carry'))}</td></tr>"
+            f"<tr><td>{lp_carry_label}</td><td class='n'>{_fmt(nd.get('lp_carry'))}</td></tr>"
             f"<tr class='t'><td>Total Gross Distribution</td><td class='n'>{_fmt(nd.get('total_gross'))}</td></tr>"
             f"<tr><td>Less: Withholding Tax</td><td class='n'>{_fmt(nd.get('withholding'))}</td></tr>"
             f"<tr class='t'><td>Net Payment Due</td><td class='n'>{_fmt(nd.get('net_payment'))}</td></tr>"
@@ -190,7 +195,7 @@ Generated {gen} &middot; Distribution Agent v1.0.0 &middot; Distribution notice 
 # ==============================================================================
 
 def generate_eod_report_html(dist_id, fund_name, report_date, lp_statuses,
-                             summary, output_path, audit_hash=None):
+                             summary, output_path, audit_hash=None, *, show_gp=False):
     """
     Generate an End-of-Day Reconciliation dashboard (HTML).
 

@@ -8,7 +8,7 @@ Provides two JE-centric HTML reports for distribution accounting:
 import os
 from datetime import datetime
 
-from dist_core.report import _fmt, _badge, _smart_val
+from dist_core.report import _fmt, _badge, _smart_val, _is_gp_label
 
 
 # ── CSS shared by both TULT reports ───────────────────────────────────────────
@@ -39,9 +39,27 @@ td{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}
 
 # ── 1. Distribution Payable JE ────────────────────────────────────────────────
 
+def _is_gp_je_line(ln):
+    """
+    Return True if a journal-entry line is GP economics (suppressed when redacted).
+
+    Catches GP-specific payable credit lines (GP Carry Payable, GP Catch-up
+    Payable) and their matching debit legs (GP Catch-up, GP Carried Interest, any
+    GP-share line) via the account name or memo, plus clawback-memo lines (which
+    carry the GP clawback dollar label and must not appear when redacted).
+    """
+    name = str(ln.get("account_name", ""))
+    memo = str(ln.get("memo", ""))
+    if _is_gp_label(name) or _is_gp_label(memo):
+        return True
+    if "clawback" in name.lower() or "clawback" in memo.lower():
+        return True
+    return False
+
+
 def generate_tult_receivable_html(dist_id, fund_name, distribution_type,
                                    je_lines, je_totals, value_date,
-                                   output_path, audit_hash=None):
+                                   output_path, audit_hash=None, *, show_gp=False):
     """
     Generate a TULT — Distribution Payable Journal Entry HTML report.
 
@@ -68,10 +86,21 @@ def generate_tult_receivable_html(dist_id, fund_name, distribution_type,
     lines = je_lines or []
     totals = je_totals or {}
 
-    total_debit = totals.get("total_debit", 0.0)
-    total_credit = totals.get("total_credit", 0.0)
-    variance = totals.get("variance", 0.0)
-    balanced = totals.get("balanced", abs(variance) < 0.01)
+    # ── GP redaction ──
+    # When show_gp=False, suppress GP payable credit lines + their matching debit
+    # legs so the DISPLAYED JE still foots on the LP side, then recompute the
+    # displayed totals from only the shown lines.
+    if not show_gp:
+        lines = [ln for ln in lines if not _is_gp_je_line(ln)]
+        total_debit = sum(float(ln.get("debit", 0) or 0) for ln in lines)
+        total_credit = sum(float(ln.get("credit", 0) or 0) for ln in lines)
+        variance = total_debit - total_credit
+        balanced = abs(variance) < 0.01
+    else:
+        total_debit = totals.get("total_debit", 0.0)
+        total_credit = totals.get("total_credit", 0.0)
+        variance = totals.get("variance", 0.0)
+        balanced = totals.get("balanced", abs(variance) < 0.01)
     line_count = len(lines)
 
     # ── JE line rows ──
@@ -160,7 +189,7 @@ def generate_tult_receivable_html(dist_id, fund_name, distribution_type,
 
 def generate_tult_settlement_html(dist_id, fund_name, settlement_lines,
                                    settlement_totals, settlement_date,
-                                   output_path, audit_hash=None):
+                                   output_path, audit_hash=None, *, show_gp=False):
     """
     Generate a TULT — Cash Settlement Journal Entry HTML report.
 
@@ -187,6 +216,10 @@ def generate_tult_settlement_html(dist_id, fund_name, settlement_lines,
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = settlement_lines or []
     totals = settlement_totals or {}
+
+    # GP redaction: drop any GP-facing settlement legs unless show_gp=True.
+    if not show_gp:
+        lines = [ln for ln in lines if not _is_gp_je_line(ln)]
 
     total_settled = totals.get("total_settled", 0.0)
     total_pending = totals.get("total_pending", 0.0)

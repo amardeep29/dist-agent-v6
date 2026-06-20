@@ -38,6 +38,32 @@ def _is_monetary(key):
     k = str(key).lower()
     return any(h in k for h in _MONETARY_HINTS)
 
+
+# ── GP redaction helpers ──────────────────────────────────────────────────────
+# Substrings that mark a field / label / account as GP economics. When a report
+# is rendered with show_gp=False (the default), anything matching is suppressed.
+_GP_KEY_HINTS = (
+    "gp_carry", "gp_portion", "gp_take_away", "gp_takeaway",
+    "gp_catchup", "catchup", "carry_to_gp", "carried_interest",
+    "total_gp", "gp_share",
+)
+_GP_LABEL_HINTS = (
+    "gp carry", "gp catch", "carried interest", "gp portion",
+    "gp take", "carry to gp", "gp share", "catch-up",
+)
+
+
+def _is_gp_key(key):
+    """Return True if a dict key denotes GP economics (suppressed when redacted)."""
+    k = str(key).lower()
+    return any(h in k for h in _GP_KEY_HINTS)
+
+
+def _is_gp_label(text):
+    """Return True if a human label / account / memo denotes GP economics."""
+    t = str(text).lower()
+    return any(h in t for h in _GP_LABEL_HINTS)
+
 def _smart_val(key, val):
     """Format a value: currency for monetary keys, plain number for counts."""
     if val is None:
@@ -49,17 +75,28 @@ def _smart_val(key, val):
         return f"{v:,.0f}" if v == int(v) else f"{v:,.2f}"
     return str(val)
 
-def generate_html_report(result, output_path):
+def generate_html_report(result, output_path, *, show_gp=False):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     fn = result.get("fund_name","Unknown"); sn = result.get("scenario_name",""); per = result.get("period","")
     et = result.get("event_type",""); gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     eu = result.get("european",{}); gate = eu.get("gate_status", result.get("gate_status",""))
     classes = result.get("class_waterfall",{})
-    eu_sec = _class_html(classes) if classes and "classes" in classes else _eu_html(eu)
+    eu_sec = _class_html(classes, show_gp=show_gp) if classes and "classes" in classes else _eu_html(eu, show_gp=show_gp)
     am_sec = _am_html(result.get("american",{}))
     comp_sec = _kv_section("European vs American", result.get("comparison",{}))
     claw_sec = _kv_section("Clawback Test", result.get("clawback",{}))
     exports = result.get("ledger_exports",{})
+
+    # GP redaction: only render GP carry KPI / ledger row when show_gp=True
+    gp_kpi_card = (
+        f'<div class="k"><div class="l">GP Carry</div>'
+        f'<div class="v">{_fmt(result.get("total_gp"))}</div></div>'
+        if show_gp else ""
+    )
+    gp_ledger_row = (
+        f'<tr><td>carry_total (GP)</td><td class="n">{_fmt(exports.get("carry_total_gp"))}</td></tr>'
+        if show_gp else ""
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><title>Waterfall — {fn} — {sn}</title>
@@ -89,13 +126,13 @@ td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
 <div class="kg">
 <div class="k"><div class="l">Total Distributed</div><div class="v">{_fmt(result.get('total_distributed'))}</div></div>
 <div class="k"><div class="l">LP Take-Away</div><div class="v">{_fmt(result.get('total_lp'))}</div></div>
-<div class="k"><div class="l">GP Carry</div><div class="v">{_fmt(result.get('total_gp'))}</div></div>
+{gp_kpi_card}
 <div class="k"><div class="l">Tie-Out</div><div class="v">{_badge('PASS' if abs(float(result.get('tie_out',0))) < 1 else 'FAIL')}</div></div>
 </div>
 {eu_sec}{am_sec}{comp_sec}{claw_sec}
 <div class="s"><h2>Ledger Exports</h2><table>
 <tr><td>dist_total (LP)</td><td class="n">{_fmt(exports.get('dist_total_lp'))}</td></tr>
-<tr><td>carry_total (GP)</td><td class="n">{_fmt(exports.get('carry_total_gp'))}</td></tr>
+{gp_ledger_row}
 <tr><td>Gate</td><td>{_badge(gate)}</td></tr></table></div>
 <div class="ft">Generated {gen} · Waterfall Engine v1.0.0 · Compute only — never moves money</div>
 </div></body></html>"""
@@ -198,7 +235,8 @@ td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
 # ── Workflow Summary HTML (main deliverable alongside JSON) ───────────────────
 
 def generate_workflow_summary_html(dist_id, fund_name, workflow_type, steps,
-                                    totals, output_path, audit_hashes=None):
+                                    totals, output_path, audit_hashes=None,
+                                    *, show_gp=False):
     """
     Generate a workflow-level HTML dashboard — the primary HTML deliverable.
 
@@ -222,9 +260,11 @@ def generate_workflow_summary_html(dist_id, fund_name, workflow_type, steps,
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     hashes = audit_hashes or {}
 
-    # ── KPI cards ──
+    # ── KPI cards ── (GP economics suppressed unless show_gp=True)
     kpi_cards = ""
     for k, v in (totals or {}).items():
+        if not show_gp and _is_gp_key(k):
+            continue
         label = k.replace("_", " ").title()
         display = _smart_val(k, v) if isinstance(v, (int, float)) else (_badge(v) if k == "overall_gate" else str(v))
         kpi_cards += f"<div class='k'><div class='l'>{label}</div><div class='v'>{display}</div></div>\n"
@@ -302,7 +342,7 @@ td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
     return output_path
 
 
-def _eu_html(eu):
+def _eu_html(eu, *, show_gp=False):
     if not eu: return ""
     rows = [("Proceeds",eu.get("proceeds")),("Cum. proceeds",eu.get("cum_realised_proceeds")),
             ("Cum. gain/(loss)",eu.get("cum_realised_gain_loss")),
@@ -310,15 +350,18 @@ def _eu_html(eu):
             ("Tier 2 — Preferred → LP",eu.get("tier2_preferred"))]
     tb = "".join(f"<tr><td>{l}</td><td class='n'>{_fmt(v)}</td></tr>" for l,v in rows)
     tb += f'<tr class="g"><td>Loss-Recoupment Gate</td><td class="n">{_badge(eu.get("gate_status",""))}</td></tr>'
-    tb += f"<tr><td>Tier 3 — GP Catch-Up</td><td class='n'>{_fmt(eu.get('tier3_gp_catchup'))}</td></tr>"
+    if show_gp:
+        tb += f"<tr><td>Tier 3 — GP Catch-Up</td><td class='n'>{_fmt(eu.get('tier3_gp_catchup'))}</td></tr>"
     tb += f"<tr><td>Tier 4 — LP (80%)</td><td class='n'>{_fmt(eu.get('tier4_lp_portion'))}</td></tr>"
-    tb += f"<tr><td>Tier 4 — GP (20%)</td><td class='n'>{_fmt(eu.get('tier4_gp_portion'))}</td></tr>"
+    if show_gp:
+        tb += f"<tr><td>Tier 4 — GP (20%)</td><td class='n'>{_fmt(eu.get('tier4_gp_portion'))}</td></tr>"
     tb += f'<tr class="t"><td>TOTAL TO LPs</td><td class="n">{_fmt(eu.get("total_to_lp"))}</td></tr>'
-    tb += f'<tr class="t"><td>TOTAL GP CARRY</td><td class="n">{_fmt(eu.get("total_gp_carry"))}</td></tr>'
+    if show_gp:
+        tb += f'<tr class="t"><td>TOTAL GP CARRY</td><td class="n">{_fmt(eu.get("total_gp_carry"))}</td></tr>'
     tb += f'<tr class="t"><td>TIE-OUT</td><td class="n">{_fmt(eu.get("tie_out"))}</td></tr>'
     return f'<div class="s"><h2>European Waterfall (Whole-Fund — Booked)</h2><table>{tb}</table></div>'
 
-def _class_html(cw):
+def _class_html(cw, *, show_gp=False):
     cls = cw.get("classes",{}); ft = cw.get("fund_total",{}); gate = cw.get("gate_status","")
     cn = list(cls.keys()); hd = "".join(f"<th class='n'>{c}</th>" for c in cn) + "<th class='n'>Fund Total</th>"
     def row(l,f,t=False):
@@ -330,9 +373,16 @@ def _class_html(cw):
     tb += row("Preferred","preferred_return")+row("1. ROC → LP","tier1_roc")+row("2. Pref → LP","tier2_pref")
     tb += row("  Profit after ROC+pref","profit_after_roc_pref")
     tb += f'<tr class="g"><td>Gate</td>'+"".join(f"<td class='n'>{_badge(gate)}</td>" for _ in cn)+f"<td class='n'>{_badge(gate)}</td></tr>"
-    tb += row("3. GP Catch-Up","tier3_gp_catchup")+row("4. Mgmt Fees","tier4_mgmt_fees")
-    tb += row("  Residual","residual_carry_base")+row("  Carry → GP","carry_to_gp")+row("  Carry → LP","carry_to_lp")
-    tb += row("GP Take-Away","gp_take_away",True)+row("LP Take-Away","lp_take_away",True)
+    if show_gp:
+        tb += row("3. GP Catch-Up","tier3_gp_catchup")
+    tb += row("4. Mgmt Fees","tier4_mgmt_fees")
+    tb += row("  Residual","residual_carry_base")
+    if show_gp:
+        tb += row("  Carry → GP","carry_to_gp")
+    tb += row("  Carry → LP","carry_to_lp")
+    if show_gp:
+        tb += row("GP Take-Away","gp_take_away",True)
+    tb += row("LP Take-Away","lp_take_away",True)
     tb += row("Total","total_distributed",True)+row("Tie-Out","tie_out")
     return f'<div class="s"><h2>Class-Level European Waterfall</h2><table><thead><tr><th>Line</th>{hd}</tr></thead><tbody>{tb}</tbody></table></div>'
 

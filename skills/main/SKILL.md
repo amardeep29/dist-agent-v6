@@ -9,6 +9,8 @@ This is the **entry point** for every distribution and waterfall event. It deter
 
 > **Compute and report only — never posts journal entries, never moves money, never sends notices.** Every output is a draft deliverable staged for human review.
 
+> **All rendered output shows LP distribution figures only.** GP carried interest, GP catch-up, and GP payable legs are computed wherever correctness requires them (waterfall cascade, bifurcation, JE balancing, clawback, tie-outs) but are redacted from every deliverable — they survive only in memory and the audit chain. The final deliverable is an organized, signed bundle (numbered folder taxonomy) produced by `dd-audit-archive`.
+
 ## Architecture
 
 The distribution agent covers two connected workflows under one agent:
@@ -60,7 +62,9 @@ Inbound event
         dd-payment         ← Step 9: Wire release (balance check HARD STOP)
         ──── WIRES GO BEFORE NOTICES ────
         dd-reconcile       ← Step 10-11: Settlement matching + EOD
-        dd-close           ← Step 12: Archive + capital accounts + clawback
+        dd-close           ← Step 12: Capital accounts + NAV + clawback
+        dd-audit-archive   ← Step 13: Build organized signed bundle (TERMINAL)
+        ──── HARD STOP on broken chain / hash mismatch / GP leak ────
 ```
 
 ## Three intake modes
@@ -140,7 +144,8 @@ The engine is tested against two xlsx files from the build pack:
 | `dist-agent:dd-approval` | Fund admin → GP dual sign-off chain |
 | `dist-agent:dd-payment` | Wire file generation (balance check HARD STOP) |
 | `dist-agent:dd-reconcile` | Settlement matching + EOD dashboard |
-| `dist-agent:dd-close` | Archive, capital accounts, NAV, clawback |
+| `dist-agent:dd-close` | Capital accounts, NAV, clawback ledger |
+| `dist-agent:dd-audit-archive` | Terminal step — verify chain, route artifacts into the numbered folder bundle, GP-leak scan, signed manifest + SEC-mapping README |
 
 
 
