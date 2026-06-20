@@ -345,3 +345,27 @@ def _kv_section(title, d):
     if not d: return ""
     tb = "".join(f"<tr><td>{k.replace('_',' ').title()}</td><td class='n'>{_badge(v) if 'verdict' in k else _fmt(v)}</td></tr>" for k,v in d.items())
     return f'<div class="s"><h2>{title}</h2><table>{tb}</table></div>'
+
+
+# ── Re-exports: all report generators importable from dist_core.report ────────
+from dist_core._report_validation_calc import (
+    generate_validation_report_html,
+    generate_calculation_report_html,
+)
+from dist_core._report_tult import (
+    generate_tult_receivable_html,
+    generate_tult_settlement_html,
+)
+from dist_core._report_notice_eod import (
+    generate_notice_html,
+    generate_eod_report_html,
+)
+from dist_core._report_xlsx_alloc_val import (
+    generate_allocation_xlsx,
+    generate_validation_xlsx,
+)
+from dist_core._report_xlsx_tult_eod import (
+    generate_tult_receivable_xlsx,
+    generate_tult_settlement_xlsx,
+    generate_eod_xlsx,
+)
