@@ -1,0 +1,1857 @@
+{
+  "handoff_type": "waterfall_to_distribution",
+  "fund_id": "OPNI-VCF-I",
+  "fund_name": "Opniscience Venture Capital Fund I",
+  "dist_id": "DD-04",
+  "deal_ref": "Q2-2026 realization",
+  "period": "Q2 2026",
+  "value_date": "2026-06-24",
+  "gate_status": "OPEN",
+  "total_distributed": "380752000.00",
+  "total_lp": "350011919.31",
+  "total_gp": "30740080.69",
+  "currency": "USD",
+  "class_waterfall": {
+    "A": {
+      "class_name": "Class A",
+      "commitment": "502110000.00",
+      "tier1_roc": "146616120.00",
+      "tier2_pref": "55170613.00",
+      "profit_gross": "66422283.16",
+      "gp_catchup": "-11034122.60",
+      "mgmt_fees": "-2199241.80",
+      "gp_carry": "-10637783.75",
+      "lp_carry": "42551135.01",
+      "lp_take_away": "244337868.01",
+      "gp_take_away": "23871148.15"
+    },
+    "B": {
+      "class_name": "Class B",
+      "commitment": "160000000.00",
+      "tier1_roc": "48000000.00",
+      "tier2_pref": "18000000.00",
+      "profit_gross": "19200000.00",
+      "gp_catchup": "-2000000.00",
+      "mgmt_fees": "-1200000.00",
+      "gp_carry": "-2000000.00",
+      "lp_carry": "14000000.00",
+      "lp_take_away": "80000000.00",
+      "gp_take_away": "5200000.00"
+    },
+    "C": {
+      "class_name": "Class C",
+      "commitment": "50000000.00",
+      "tier1_roc": "18000000.00",
+      "tier2_pref": "5000000.00",
+      "profit_gross": "4342983.84",
+      "gp_catchup": "-600000.00",
+      "mgmt_fees": "-400000.00",
+      "gp_carry": "-668932.54",
+      "lp_carry": "2674051.30",
+      "lp_take_away": "25674051.30",
+      "gp_take_away": "1668932.54"
+    }
+  },
+  "lp_register": [
+    {
+      "lp_id": "LP-A-0001",
+      "name": "Atlantic State Teachers Retirement System 001",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": true,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0001"
+    },
+    {
+      "lp_id": "LP-A-0002",
+      "name": "Pacific University Endowment Fund 002",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0002"
+    },
+    {
+      "lp_id": "LP-A-0003",
+      "name": "Northern Sovereign Wealth Authority 003",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0003"
+    },
+    {
+      "lp_id": "LP-A-0004",
+      "name": "Southern Mutual Life Assurance Company 004",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0004"
+    },
+    {
+      "lp_id": "LP-A-0005",
+      "name": "Eastern Family Office Holdings 005",
+      "class": "Class A",
+      "commitment": "478200.00",
+      "side_letter": false,
+      "prior_contributions": "478200.00",
+      "wire_ref": "WIRE-DD04-A-0005"
+    },
+    {
+      "lp_id": "LP-A-0006",
+      "name": "Western Public Employees Pension Fund 006",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0006"
+    },
+    {
+      "lp_id": "LP-A-0007",
+      "name": "Highland Medical Research Endowment 007",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0007"
+    },
+    {
+      "lp_id": "LP-A-0008",
+      "name": "Lowland National Investment Corporation 008",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0008"
+    },
+    {
+      "lp_id": "LP-A-0009",
+      "name": "Coastal Global Reinsurance Holdings 009",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0009"
+    },
+    {
+      "lp_id": "LP-A-0010",
+      "name": "Capital Private Capital Partners 010",
+      "class": "Class A",
+      "commitment": "478200.00",
+      "side_letter": false,
+      "prior_contributions": "478200.00",
+      "wire_ref": "WIRE-DD04-A-0010"
+    },
+    {
+      "lp_id": "LP-A-0011",
+      "name": "Meridian Municipal Workers Retirement Trust 011",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0011"
+    },
+    {
+      "lp_id": "LP-A-0012",
+      "name": "Cascade Liberal Arts College Endowment 012",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0012"
+    },
+    {
+      "lp_id": "LP-A-0013",
+      "name": "Granite Government Pension Global Fund 013",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0013"
+    },
+    {
+      "lp_id": "LP-A-0014",
+      "name": "Cedar Continental Insurance General Account 014",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0014"
+    },
+    {
+      "lp_id": "LP-A-0015",
+      "name": "Harbor Legacy Multi-Family Office 015",
+      "class": "Class A",
+      "commitment": "478200.00",
+      "side_letter": false,
+      "prior_contributions": "478200.00",
+      "wire_ref": "WIRE-DD04-A-0015"
+    },
+    {
+      "lp_id": "LP-A-0016",
+      "name": "Summit Firefighters & Police Pension Board 016",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0016"
+    },
+    {
+      "lp_id": "LP-A-0017",
+      "name": "Aurora Hospital Foundation Endowment 017",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0017"
+    },
+    {
+      "lp_id": "LP-A-0018",
+      "name": "Sterling Strategic Reserve Investment Office 018",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": true,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0018"
+    },
+    {
+      "lp_id": "LP-A-0019",
+      "name": "Pioneer Provident Annuity Fund 019",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0019"
+    },
+    {
+      "lp_id": "LP-A-0020",
+      "name": "Crestview Heritage Trust Advisors 020",
+      "class": "Class A",
+      "commitment": "478200.00",
+      "side_letter": false,
+      "prior_contributions": "478200.00",
+      "wire_ref": "WIRE-DD04-A-0020"
+    },
+    {
+      "lp_id": "LP-A-0021",
+      "name": "Atlantic University Faculty Retirement Plan 021",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0021"
+    },
+    {
+      "lp_id": "LP-A-0022",
+      "name": "Pacific Cultural Institute Endowment 022",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0022"
+    },
+    {
+      "lp_id": "LP-A-0023",
+      "name": "Northern National Heritage Fund 023",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0023"
+    },
+    {
+      "lp_id": "LP-A-0024",
+      "name": "Southern Guardian Casualty Investments 024",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0024"
+    },
+    {
+      "lp_id": "LP-A-0025",
+      "name": "Eastern Summit Family Investments 025",
+      "class": "Class A",
+      "commitment": "478200.00",
+      "side_letter": false,
+      "prior_contributions": "478200.00",
+      "wire_ref": "WIRE-DD04-A-0025"
+    },
+    {
+      "lp_id": "LP-A-0026",
+      "name": "Western State Teachers Retirement System 026",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0026"
+    },
+    {
+      "lp_id": "LP-A-0027",
+      "name": "Highland University Endowment Fund 027",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0027"
+    },
+    {
+      "lp_id": "LP-A-0028",
+      "name": "Lowland Sovereign Wealth Authority 028",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0028"
+    },
+    {
+      "lp_id": "LP-A-0029",
+      "name": "Coastal Mutual Life Assurance Company 029",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0029"
+    },
+    {
+      "lp_id": "LP-A-0030",
+      "name": "Capital Family Office Holdings 030",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0030"
+    },
+    {
+      "lp_id": "LP-A-0031",
+      "name": "Meridian Public Employees Pension Fund 031",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0031"
+    },
+    {
+      "lp_id": "LP-A-0032",
+      "name": "Cascade Medical Research Endowment 032",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0032"
+    },
+    {
+      "lp_id": "LP-A-0033",
+      "name": "Granite National Investment Corporation 033",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0033"
+    },
+    {
+      "lp_id": "LP-A-0034",
+      "name": "Cedar Global Reinsurance Holdings 034",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": true,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0034"
+    },
+    {
+      "lp_id": "LP-A-0035",
+      "name": "Harbor Private Capital Partners 035",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0035"
+    },
+    {
+      "lp_id": "LP-A-0036",
+      "name": "Summit Municipal Workers Retirement Trust 036",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0036"
+    },
+    {
+      "lp_id": "LP-A-0037",
+      "name": "Aurora Liberal Arts College Endowment 037",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0037"
+    },
+    {
+      "lp_id": "LP-A-0038",
+      "name": "Sterling Government Pension Global Fund 038",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0038"
+    },
+    {
+      "lp_id": "LP-A-0039",
+      "name": "Pioneer Continental Insurance General Account 039",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0039"
+    },
+    {
+      "lp_id": "LP-A-0040",
+      "name": "Crestview Legacy Multi-Family Office 040",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0040"
+    },
+    {
+      "lp_id": "LP-A-0041",
+      "name": "Atlantic Firefighters & Police Pension Board 041",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0041"
+    },
+    {
+      "lp_id": "LP-A-0042",
+      "name": "Pacific Hospital Foundation Endowment 042",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0042"
+    },
+    {
+      "lp_id": "LP-A-0043",
+      "name": "Northern Strategic Reserve Investment Office 043",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0043"
+    },
+    {
+      "lp_id": "LP-A-0044",
+      "name": "Southern Provident Annuity Fund 044",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0044"
+    },
+    {
+      "lp_id": "LP-A-0045",
+      "name": "Eastern Heritage Trust Advisors 045",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0045"
+    },
+    {
+      "lp_id": "LP-A-0046",
+      "name": "Western University Faculty Retirement Plan 046",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0046"
+    },
+    {
+      "lp_id": "LP-A-0047",
+      "name": "Highland Cultural Institute Endowment 047",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0047"
+    },
+    {
+      "lp_id": "LP-A-0048",
+      "name": "Lowland National Heritage Fund 048",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0048"
+    },
+    {
+      "lp_id": "LP-A-0049",
+      "name": "Coastal Guardian Casualty Investments 049",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0049"
+    },
+    {
+      "lp_id": "LP-A-0050",
+      "name": "Capital Summit Family Investments 050",
+      "class": "Class A",
+      "commitment": "956400.00",
+      "side_letter": false,
+      "prior_contributions": "956400.00",
+      "wire_ref": "WIRE-DD04-A-0050"
+    },
+    {
+      "lp_id": "LP-A-0051",
+      "name": "Meridian State Teachers Retirement System 051",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0051"
+    },
+    {
+      "lp_id": "LP-A-0052",
+      "name": "Cascade University Endowment Fund 052",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0052"
+    },
+    {
+      "lp_id": "LP-A-0053",
+      "name": "Granite Sovereign Wealth Authority 053",
+      "class": "Class A",
+      "commitment": "4303800.00",
+      "side_letter": false,
+      "prior_contributions": "4303800.00",
+      "wire_ref": "WIRE-DD04-A-0053"
+    },
+    {
+      "lp_id": "LP-A-0054",
+      "name": "Cedar Mutual Life Assurance Company 054",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0054"
+    },
+    {
+      "lp_id": "LP-A-0055",
+      "name": "Harbor Family Office Holdings 055",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0055"
+    },
+    {
+      "lp_id": "LP-A-0056",
+      "name": "Summit Public Employees Pension Fund 056",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0056"
+    },
+    {
+      "lp_id": "LP-A-0057",
+      "name": "Aurora Medical Research Endowment 057",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0057"
+    },
+    {
+      "lp_id": "LP-A-0058",
+      "name": "Sterling National Investment Corporation 058",
+      "class": "Class A",
+      "commitment": "4303800.00",
+      "side_letter": false,
+      "prior_contributions": "4303800.00",
+      "wire_ref": "WIRE-DD04-A-0058"
+    },
+    {
+      "lp_id": "LP-A-0059",
+      "name": "Pioneer Global Reinsurance Holdings 059",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": true,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0059"
+    },
+    {
+      "lp_id": "LP-A-0060",
+      "name": "Crestview Private Capital Partners 060",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0060"
+    },
+    {
+      "lp_id": "LP-A-0061",
+      "name": "Atlantic Municipal Workers Retirement Trust 061",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0061"
+    },
+    {
+      "lp_id": "LP-A-0062",
+      "name": "Pacific Liberal Arts College Endowment 062",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0062"
+    },
+    {
+      "lp_id": "LP-A-0063",
+      "name": "Northern Government Pension Global Fund 063",
+      "class": "Class A",
+      "commitment": "4303800.00",
+      "side_letter": false,
+      "prior_contributions": "4303800.00",
+      "wire_ref": "WIRE-DD04-A-0063"
+    },
+    {
+      "lp_id": "LP-A-0064",
+      "name": "Southern Continental Insurance General Account 064",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0064"
+    },
+    {
+      "lp_id": "LP-A-0065",
+      "name": "Eastern Legacy Multi-Family Office 065",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0065"
+    },
+    {
+      "lp_id": "LP-A-0066",
+      "name": "Western Firefighters & Police Pension Board 066",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0066"
+    },
+    {
+      "lp_id": "LP-A-0067",
+      "name": "Highland Hospital Foundation Endowment 067",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0067"
+    },
+    {
+      "lp_id": "LP-A-0068",
+      "name": "Lowland Strategic Reserve Investment Office 068",
+      "class": "Class A",
+      "commitment": "4303800.00",
+      "side_letter": false,
+      "prior_contributions": "4303800.00",
+      "wire_ref": "WIRE-DD04-A-0068"
+    },
+    {
+      "lp_id": "LP-A-0069",
+      "name": "Coastal Provident Annuity Fund 069",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0069"
+    },
+    {
+      "lp_id": "LP-A-0070",
+      "name": "Capital Heritage Trust Advisors 070",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0070"
+    },
+    {
+      "lp_id": "LP-A-0071",
+      "name": "Meridian University Faculty Retirement Plan 071",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0071"
+    },
+    {
+      "lp_id": "LP-A-0072",
+      "name": "Cascade Cultural Institute Endowment 072",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0072"
+    },
+    {
+      "lp_id": "LP-A-0073",
+      "name": "Granite National Heritage Fund 073",
+      "class": "Class A",
+      "commitment": "4303800.00",
+      "side_letter": false,
+      "prior_contributions": "4303800.00",
+      "wire_ref": "WIRE-DD04-A-0073"
+    },
+    {
+      "lp_id": "LP-A-0074",
+      "name": "Cedar Guardian Casualty Investments 074",
+      "class": "Class A",
+      "commitment": "2869200.00",
+      "side_letter": false,
+      "prior_contributions": "2869200.00",
+      "wire_ref": "WIRE-DD04-A-0074"
+    },
+    {
+      "lp_id": "LP-A-0075",
+      "name": "Harbor Summit Family Investments 075",
+      "class": "Class A",
+      "commitment": "1434600.00",
+      "side_letter": false,
+      "prior_contributions": "1434600.00",
+      "wire_ref": "WIRE-DD04-A-0075"
+    },
+    {
+      "lp_id": "LP-A-0076",
+      "name": "Summit State Teachers Retirement System 076",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0076"
+    },
+    {
+      "lp_id": "LP-A-0077",
+      "name": "Aurora University Endowment Fund 077",
+      "class": "Class A",
+      "commitment": "7651200.00",
+      "side_letter": false,
+      "prior_contributions": "7651200.00",
+      "wire_ref": "WIRE-DD04-A-0077"
+    },
+    {
+      "lp_id": "LP-A-0078",
+      "name": "Sterling Sovereign Wealth Authority 078",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0078"
+    },
+    {
+      "lp_id": "LP-A-0079",
+      "name": "Pioneer Mutual Life Assurance Company 079",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0079"
+    },
+    {
+      "lp_id": "LP-A-0080",
+      "name": "Crestview Family Office Holdings 080",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": true,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0080"
+    },
+    {
+      "lp_id": "LP-A-0081",
+      "name": "Atlantic Public Employees Pension Fund 081",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0081"
+    },
+    {
+      "lp_id": "LP-A-0082",
+      "name": "Pacific Medical Research Endowment 082",
+      "class": "Class A",
+      "commitment": "7651200.00",
+      "side_letter": false,
+      "prior_contributions": "7651200.00",
+      "wire_ref": "WIRE-DD04-A-0082"
+    },
+    {
+      "lp_id": "LP-A-0083",
+      "name": "Northern National Investment Corporation 083",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0083"
+    },
+    {
+      "lp_id": "LP-A-0084",
+      "name": "Southern Global Reinsurance Holdings 084",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0084"
+    },
+    {
+      "lp_id": "LP-A-0085",
+      "name": "Eastern Private Capital Partners 085",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0085"
+    },
+    {
+      "lp_id": "LP-A-0086",
+      "name": "Western Municipal Workers Retirement Trust 086",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0086"
+    },
+    {
+      "lp_id": "LP-A-0087",
+      "name": "Highland Liberal Arts College Endowment 087",
+      "class": "Class A",
+      "commitment": "7651200.00",
+      "side_letter": false,
+      "prior_contributions": "7651200.00",
+      "wire_ref": "WIRE-DD04-A-0087"
+    },
+    {
+      "lp_id": "LP-A-0088",
+      "name": "Lowland Government Pension Global Fund 088",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0088"
+    },
+    {
+      "lp_id": "LP-A-0089",
+      "name": "Coastal Continental Insurance General Account 089",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0089"
+    },
+    {
+      "lp_id": "LP-A-0090",
+      "name": "Capital Legacy Multi-Family Office 090",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0090"
+    },
+    {
+      "lp_id": "LP-A-0091",
+      "name": "Meridian Firefighters & Police Pension Board 091",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0091"
+    },
+    {
+      "lp_id": "LP-A-0092",
+      "name": "Cascade Hospital Foundation Endowment 092",
+      "class": "Class A",
+      "commitment": "7651200.00",
+      "side_letter": false,
+      "prior_contributions": "7651200.00",
+      "wire_ref": "WIRE-DD04-A-0092"
+    },
+    {
+      "lp_id": "LP-A-0093",
+      "name": "Granite Strategic Reserve Investment Office 093",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0093"
+    },
+    {
+      "lp_id": "LP-A-0094",
+      "name": "Cedar Provident Annuity Fund 094",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0094"
+    },
+    {
+      "lp_id": "LP-A-0095",
+      "name": "Harbor Heritage Trust Advisors 095",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0095"
+    },
+    {
+      "lp_id": "LP-A-0096",
+      "name": "Summit University Faculty Retirement Plan 096",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0096"
+    },
+    {
+      "lp_id": "LP-A-0097",
+      "name": "Aurora Cultural Institute Endowment 097",
+      "class": "Class A",
+      "commitment": "7651200.00",
+      "side_letter": false,
+      "prior_contributions": "7651200.00",
+      "wire_ref": "WIRE-DD04-A-0097"
+    },
+    {
+      "lp_id": "LP-A-0098",
+      "name": "Sterling National Heritage Fund 098",
+      "class": "Class A",
+      "commitment": "5738400.00",
+      "side_letter": false,
+      "prior_contributions": "5738400.00",
+      "wire_ref": "WIRE-DD04-A-0098"
+    },
+    {
+      "lp_id": "LP-A-0099",
+      "name": "Pioneer Guardian Casualty Investments 099",
+      "class": "Class A",
+      "commitment": "3825600.00",
+      "side_letter": false,
+      "prior_contributions": "3825600.00",
+      "wire_ref": "WIRE-DD04-A-0099"
+    },
+    {
+      "lp_id": "LP-A-0100",
+      "name": "Crestview Summit Family Investments 100",
+      "class": "Class A",
+      "commitment": "1912800.00",
+      "side_letter": false,
+      "prior_contributions": "1912800.00",
+      "wire_ref": "WIRE-DD04-A-0100"
+    },
+    {
+      "lp_id": "LP-A-0101",
+      "name": "Atlantic State Teachers Retirement System 101",
+      "class": "Class A",
+      "commitment": "11955000.00",
+      "side_letter": false,
+      "prior_contributions": "11955000.00",
+      "wire_ref": "WIRE-DD04-A-0101"
+    },
+    {
+      "lp_id": "LP-A-0102",
+      "name": "Pacific University Endowment Fund 102",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": true,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0102"
+    },
+    {
+      "lp_id": "LP-A-0103",
+      "name": "Northern Sovereign Wealth Authority 103",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0103"
+    },
+    {
+      "lp_id": "LP-A-0104",
+      "name": "Southern Mutual Life Assurance Company 104",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0104"
+    },
+    {
+      "lp_id": "LP-A-0105",
+      "name": "Eastern Family Office Holdings 105",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0105"
+    },
+    {
+      "lp_id": "LP-A-0106",
+      "name": "Western Public Employees Pension Fund 106",
+      "class": "Class A",
+      "commitment": "11955000.00",
+      "side_letter": false,
+      "prior_contributions": "11955000.00",
+      "wire_ref": "WIRE-DD04-A-0106"
+    },
+    {
+      "lp_id": "LP-A-0107",
+      "name": "Highland Medical Research Endowment 107",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0107"
+    },
+    {
+      "lp_id": "LP-A-0108",
+      "name": "Lowland National Investment Corporation 108",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0108"
+    },
+    {
+      "lp_id": "LP-A-0109",
+      "name": "Coastal Global Reinsurance Holdings 109",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0109"
+    },
+    {
+      "lp_id": "LP-A-0110",
+      "name": "Capital Private Capital Partners 110",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0110"
+    },
+    {
+      "lp_id": "LP-A-0111",
+      "name": "Meridian Municipal Workers Retirement Trust 111",
+      "class": "Class A",
+      "commitment": "11955000.00",
+      "side_letter": false,
+      "prior_contributions": "11955000.00",
+      "wire_ref": "WIRE-DD04-A-0111"
+    },
+    {
+      "lp_id": "LP-A-0112",
+      "name": "Cascade Liberal Arts College Endowment 112",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0112"
+    },
+    {
+      "lp_id": "LP-A-0113",
+      "name": "Granite Government Pension Global Fund 113",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0113"
+    },
+    {
+      "lp_id": "LP-A-0114",
+      "name": "Cedar Continental Insurance General Account 114",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0114"
+    },
+    {
+      "lp_id": "LP-A-0115",
+      "name": "Harbor Legacy Multi-Family Office 115",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0115"
+    },
+    {
+      "lp_id": "LP-A-0116",
+      "name": "Summit Firefighters & Police Pension Board 116",
+      "class": "Class A",
+      "commitment": "11955000.00",
+      "side_letter": false,
+      "prior_contributions": "11955000.00",
+      "wire_ref": "WIRE-DD04-A-0116"
+    },
+    {
+      "lp_id": "LP-A-0117",
+      "name": "Aurora Hospital Foundation Endowment 117",
+      "class": "Class A",
+      "commitment": "9564000.00",
+      "side_letter": false,
+      "prior_contributions": "9564000.00",
+      "wire_ref": "WIRE-DD04-A-0117"
+    },
+    {
+      "lp_id": "LP-A-0118",
+      "name": "Sterling Strategic Reserve Investment Office 118",
+      "class": "Class A",
+      "commitment": "7173000.00",
+      "side_letter": false,
+      "prior_contributions": "7173000.00",
+      "wire_ref": "WIRE-DD04-A-0118"
+    },
+    {
+      "lp_id": "LP-A-0119",
+      "name": "Pioneer Provident Annuity Fund 119",
+      "class": "Class A",
+      "commitment": "4782000.00",
+      "side_letter": false,
+      "prior_contributions": "4782000.00",
+      "wire_ref": "WIRE-DD04-A-0119"
+    },
+    {
+      "lp_id": "LP-A-0120",
+      "name": "Crestview Heritage Trust Advisors 120",
+      "class": "Class A",
+      "commitment": "2391000.00",
+      "side_letter": false,
+      "prior_contributions": "2391000.00",
+      "wire_ref": "WIRE-DD04-A-0120"
+    },
+    {
+      "lp_id": "LP-B-0001",
+      "name": "Atlantic University Faculty Retirement Plan 121",
+      "class": "Class B",
+      "commitment": "2962962.96",
+      "side_letter": false,
+      "prior_contributions": "2962962.96",
+      "wire_ref": "WIRE-DD04-B-0001"
+    },
+    {
+      "lp_id": "LP-B-0002",
+      "name": "Pacific Cultural Institute Endowment 122",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0002"
+    },
+    {
+      "lp_id": "LP-B-0003",
+      "name": "Northern National Heritage Fund 123",
+      "class": "Class B",
+      "commitment": "1777777.78",
+      "side_letter": false,
+      "prior_contributions": "1777777.78",
+      "wire_ref": "WIRE-DD04-B-0003"
+    },
+    {
+      "lp_id": "LP-B-0004",
+      "name": "Southern Guardian Casualty Investments 124",
+      "class": "Class B",
+      "commitment": "1185185.19",
+      "side_letter": false,
+      "prior_contributions": "1185185.19",
+      "wire_ref": "WIRE-DD04-B-0004"
+    },
+    {
+      "lp_id": "LP-B-0005",
+      "name": "Eastern Summit Family Investments 125",
+      "class": "Class B",
+      "commitment": "592592.59",
+      "side_letter": true,
+      "prior_contributions": "592592.59",
+      "wire_ref": "WIRE-DD04-B-0005"
+    },
+    {
+      "lp_id": "LP-B-0006",
+      "name": "Western State Teachers Retirement System 126",
+      "class": "Class B",
+      "commitment": "2962962.96",
+      "side_letter": false,
+      "prior_contributions": "2962962.96",
+      "wire_ref": "WIRE-DD04-B-0006"
+    },
+    {
+      "lp_id": "LP-B-0007",
+      "name": "Highland University Endowment Fund 127",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0007"
+    },
+    {
+      "lp_id": "LP-B-0008",
+      "name": "Lowland Sovereign Wealth Authority 128",
+      "class": "Class B",
+      "commitment": "1777777.78",
+      "side_letter": false,
+      "prior_contributions": "1777777.78",
+      "wire_ref": "WIRE-DD04-B-0008"
+    },
+    {
+      "lp_id": "LP-B-0009",
+      "name": "Coastal Mutual Life Assurance Company 129",
+      "class": "Class B",
+      "commitment": "1185185.19",
+      "side_letter": false,
+      "prior_contributions": "1185185.19",
+      "wire_ref": "WIRE-DD04-B-0009"
+    },
+    {
+      "lp_id": "LP-B-0010",
+      "name": "Capital Family Office Holdings 130",
+      "class": "Class B",
+      "commitment": "592592.59",
+      "side_letter": false,
+      "prior_contributions": "592592.59",
+      "wire_ref": "WIRE-DD04-B-0010"
+    },
+    {
+      "lp_id": "LP-B-0011",
+      "name": "Meridian Public Employees Pension Fund 131",
+      "class": "Class B",
+      "commitment": "2962962.96",
+      "side_letter": false,
+      "prior_contributions": "2962962.96",
+      "wire_ref": "WIRE-DD04-B-0011"
+    },
+    {
+      "lp_id": "LP-B-0012",
+      "name": "Cascade Medical Research Endowment 132",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0012"
+    },
+    {
+      "lp_id": "LP-B-0013",
+      "name": "Granite National Investment Corporation 133",
+      "class": "Class B",
+      "commitment": "1777777.78",
+      "side_letter": false,
+      "prior_contributions": "1777777.78",
+      "wire_ref": "WIRE-DD04-B-0013"
+    },
+    {
+      "lp_id": "LP-B-0014",
+      "name": "Cedar Global Reinsurance Holdings 134",
+      "class": "Class B",
+      "commitment": "1185185.19",
+      "side_letter": false,
+      "prior_contributions": "1185185.19",
+      "wire_ref": "WIRE-DD04-B-0014"
+    },
+    {
+      "lp_id": "LP-B-0015",
+      "name": "Harbor Private Capital Partners 135",
+      "class": "Class B",
+      "commitment": "592592.59",
+      "side_letter": false,
+      "prior_contributions": "592592.59",
+      "wire_ref": "WIRE-DD04-B-0015"
+    },
+    {
+      "lp_id": "LP-B-0016",
+      "name": "Summit Municipal Workers Retirement Trust 136",
+      "class": "Class B",
+      "commitment": "2962962.96",
+      "side_letter": false,
+      "prior_contributions": "2962962.96",
+      "wire_ref": "WIRE-DD04-B-0016"
+    },
+    {
+      "lp_id": "LP-B-0017",
+      "name": "Aurora Liberal Arts College Endowment 137",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0017"
+    },
+    {
+      "lp_id": "LP-B-0018",
+      "name": "Sterling Government Pension Global Fund 138",
+      "class": "Class B",
+      "commitment": "1777777.78",
+      "side_letter": false,
+      "prior_contributions": "1777777.78",
+      "wire_ref": "WIRE-DD04-B-0018"
+    },
+    {
+      "lp_id": "LP-B-0019",
+      "name": "Pioneer Continental Insurance General Account 139",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0019"
+    },
+    {
+      "lp_id": "LP-B-0020",
+      "name": "Crestview Legacy Multi-Family Office 140",
+      "class": "Class B",
+      "commitment": "592592.59",
+      "side_letter": false,
+      "prior_contributions": "592592.59",
+      "wire_ref": "WIRE-DD04-B-0020"
+    },
+    {
+      "lp_id": "LP-B-0021",
+      "name": "Atlantic Firefighters & Police Pension Board 141",
+      "class": "Class B",
+      "commitment": "2962962.96",
+      "side_letter": false,
+      "prior_contributions": "2962962.96",
+      "wire_ref": "WIRE-DD04-B-0021"
+    },
+    {
+      "lp_id": "LP-B-0022",
+      "name": "Pacific Hospital Foundation Endowment 142",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0022"
+    },
+    {
+      "lp_id": "LP-B-0023",
+      "name": "Northern Strategic Reserve Investment Office 143",
+      "class": "Class B",
+      "commitment": "1777777.78",
+      "side_letter": false,
+      "prior_contributions": "1777777.78",
+      "wire_ref": "WIRE-DD04-B-0023"
+    },
+    {
+      "lp_id": "LP-B-0024",
+      "name": "Southern Provident Annuity Fund 144",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0024"
+    },
+    {
+      "lp_id": "LP-B-0025",
+      "name": "Eastern Heritage Trust Advisors 145",
+      "class": "Class B",
+      "commitment": "592592.59",
+      "side_letter": false,
+      "prior_contributions": "592592.59",
+      "wire_ref": "WIRE-DD04-B-0025"
+    },
+    {
+      "lp_id": "LP-B-0026",
+      "name": "Western University Faculty Retirement Plan 146",
+      "class": "Class B",
+      "commitment": "5925925.93",
+      "side_letter": false,
+      "prior_contributions": "5925925.93",
+      "wire_ref": "WIRE-DD04-B-0026"
+    },
+    {
+      "lp_id": "LP-B-0027",
+      "name": "Highland Cultural Institute Endowment 147",
+      "class": "Class B",
+      "commitment": "4740740.74",
+      "side_letter": false,
+      "prior_contributions": "4740740.74",
+      "wire_ref": "WIRE-DD04-B-0027"
+    },
+    {
+      "lp_id": "LP-B-0028",
+      "name": "Lowland National Heritage Fund 148",
+      "class": "Class B",
+      "commitment": "3555555.56",
+      "side_letter": false,
+      "prior_contributions": "3555555.56",
+      "wire_ref": "WIRE-DD04-B-0028"
+    },
+    {
+      "lp_id": "LP-B-0029",
+      "name": "Coastal Guardian Casualty Investments 149",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0029"
+    },
+    {
+      "lp_id": "LP-B-0030",
+      "name": "Capital Summit Family Investments 150",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0030"
+    },
+    {
+      "lp_id": "LP-B-0031",
+      "name": "Meridian State Teachers Retirement System 151",
+      "class": "Class B",
+      "commitment": "5925925.93",
+      "side_letter": true,
+      "prior_contributions": "5925925.93",
+      "wire_ref": "WIRE-DD04-B-0031"
+    },
+    {
+      "lp_id": "LP-B-0032",
+      "name": "Cascade University Endowment Fund 152",
+      "class": "Class B",
+      "commitment": "4740740.74",
+      "side_letter": false,
+      "prior_contributions": "4740740.74",
+      "wire_ref": "WIRE-DD04-B-0032"
+    },
+    {
+      "lp_id": "LP-B-0033",
+      "name": "Granite Sovereign Wealth Authority 153",
+      "class": "Class B",
+      "commitment": "3555555.56",
+      "side_letter": false,
+      "prior_contributions": "3555555.56",
+      "wire_ref": "WIRE-DD04-B-0033"
+    },
+    {
+      "lp_id": "LP-B-0034",
+      "name": "Cedar Mutual Life Assurance Company 154",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0034"
+    },
+    {
+      "lp_id": "LP-B-0035",
+      "name": "Harbor Family Office Holdings 155",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0035"
+    },
+    {
+      "lp_id": "LP-B-0036",
+      "name": "Summit Public Employees Pension Fund 156",
+      "class": "Class B",
+      "commitment": "5925925.93",
+      "side_letter": false,
+      "prior_contributions": "5925925.93",
+      "wire_ref": "WIRE-DD04-B-0036"
+    },
+    {
+      "lp_id": "LP-B-0037",
+      "name": "Aurora Medical Research Endowment 157",
+      "class": "Class B",
+      "commitment": "4740740.74",
+      "side_letter": false,
+      "prior_contributions": "4740740.74",
+      "wire_ref": "WIRE-DD04-B-0037"
+    },
+    {
+      "lp_id": "LP-B-0038",
+      "name": "Sterling National Investment Corporation 158",
+      "class": "Class B",
+      "commitment": "3555555.56",
+      "side_letter": false,
+      "prior_contributions": "3555555.56",
+      "wire_ref": "WIRE-DD04-B-0038"
+    },
+    {
+      "lp_id": "LP-B-0039",
+      "name": "Pioneer Global Reinsurance Holdings 159",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0039"
+    },
+    {
+      "lp_id": "LP-B-0040",
+      "name": "Crestview Private Capital Partners 160",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0040"
+    },
+    {
+      "lp_id": "LP-B-0041",
+      "name": "Atlantic Municipal Workers Retirement Trust 161",
+      "class": "Class B",
+      "commitment": "5925925.93",
+      "side_letter": false,
+      "prior_contributions": "5925925.93",
+      "wire_ref": "WIRE-DD04-B-0041"
+    },
+    {
+      "lp_id": "LP-B-0042",
+      "name": "Pacific Liberal Arts College Endowment 162",
+      "class": "Class B",
+      "commitment": "4740740.74",
+      "side_letter": false,
+      "prior_contributions": "4740740.74",
+      "wire_ref": "WIRE-DD04-B-0042"
+    },
+    {
+      "lp_id": "LP-B-0043",
+      "name": "Northern Government Pension Global Fund 163",
+      "class": "Class B",
+      "commitment": "3555555.56",
+      "side_letter": false,
+      "prior_contributions": "3555555.56",
+      "wire_ref": "WIRE-DD04-B-0043"
+    },
+    {
+      "lp_id": "LP-B-0044",
+      "name": "Southern Continental Insurance General Account 164",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0044"
+    },
+    {
+      "lp_id": "LP-B-0045",
+      "name": "Eastern Legacy Multi-Family Office 165",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0045"
+    },
+    {
+      "lp_id": "LP-B-0046",
+      "name": "Western Firefighters & Police Pension Board 166",
+      "class": "Class B",
+      "commitment": "5925925.93",
+      "side_letter": false,
+      "prior_contributions": "5925925.93",
+      "wire_ref": "WIRE-DD04-B-0046"
+    },
+    {
+      "lp_id": "LP-B-0047",
+      "name": "Highland Hospital Foundation Endowment 167",
+      "class": "Class B",
+      "commitment": "4740740.74",
+      "side_letter": false,
+      "prior_contributions": "4740740.74",
+      "wire_ref": "WIRE-DD04-B-0047"
+    },
+    {
+      "lp_id": "LP-B-0048",
+      "name": "Lowland Strategic Reserve Investment Office 168",
+      "class": "Class B",
+      "commitment": "3555555.56",
+      "side_letter": false,
+      "prior_contributions": "3555555.56",
+      "wire_ref": "WIRE-DD04-B-0048"
+    },
+    {
+      "lp_id": "LP-B-0049",
+      "name": "Coastal Provident Annuity Fund 169",
+      "class": "Class B",
+      "commitment": "2370370.37",
+      "side_letter": false,
+      "prior_contributions": "2370370.37",
+      "wire_ref": "WIRE-DD04-B-0049"
+    },
+    {
+      "lp_id": "LP-B-0050",
+      "name": "Capital Heritage Trust Advisors 170",
+      "class": "Class B",
+      "commitment": "1185185.18",
+      "side_letter": false,
+      "prior_contributions": "1185185.18",
+      "wire_ref": "WIRE-DD04-B-0050"
+    },
+    {
+      "lp_id": "LP-B-0051",
+      "name": "Meridian University Faculty Retirement Plan 171",
+      "class": "Class B",
+      "commitment": "8888888.89",
+      "side_letter": false,
+      "prior_contributions": "8888888.89",
+      "wire_ref": "WIRE-DD04-B-0051"
+    },
+    {
+      "lp_id": "LP-B-0052",
+      "name": "Cascade Cultural Institute Endowment 172",
+      "class": "Class B",
+      "commitment": "7111111.11",
+      "side_letter": false,
+      "prior_contributions": "7111111.11",
+      "wire_ref": "WIRE-DD04-B-0052"
+    },
+    {
+      "lp_id": "LP-B-0053",
+      "name": "Granite National Heritage Fund 173",
+      "class": "Class B",
+      "commitment": "5333333.33",
+      "side_letter": false,
+      "prior_contributions": "5333333.33",
+      "wire_ref": "WIRE-DD04-B-0053"
+    },
+    {
+      "lp_id": "LP-B-0054",
+      "name": "Cedar Guardian Casualty Investments 174",
+      "class": "Class B",
+      "commitment": "3555555.56",
+      "side_letter": false,
+      "prior_contributions": "3555555.56",
+      "wire_ref": "WIRE-DD04-B-0054"
+    },
+    {
+      "lp_id": "LP-B-0055",
+      "name": "Harbor Summit Family Investments 175",
+      "class": "Class B",
+      "commitment": "1777777.78",
+      "side_letter": false,
+      "prior_contributions": "1777777.78",
+      "wire_ref": "WIRE-DD04-B-0055"
+    },
+    {
+      "lp_id": "LP-C-0001",
+      "name": "Summit State Teachers Retirement System 176",
+      "class": "Class C",
+      "commitment": "3333333.33",
+      "side_letter": false,
+      "prior_contributions": "3333333.33",
+      "wire_ref": "WIRE-DD04-C-0001"
+    },
+    {
+      "lp_id": "LP-C-0002",
+      "name": "Aurora University Endowment Fund 177",
+      "class": "Class C",
+      "commitment": "2666666.67",
+      "side_letter": false,
+      "prior_contributions": "2666666.67",
+      "wire_ref": "WIRE-DD04-C-0002"
+    },
+    {
+      "lp_id": "LP-C-0003",
+      "name": "Sterling Sovereign Wealth Authority 178",
+      "class": "Class C",
+      "commitment": "2000000.00",
+      "side_letter": false,
+      "prior_contributions": "2000000.00",
+      "wire_ref": "WIRE-DD04-C-0003"
+    },
+    {
+      "lp_id": "LP-C-0004",
+      "name": "Pioneer Mutual Life Assurance Company 179",
+      "class": "Class C",
+      "commitment": "1333333.33",
+      "side_letter": false,
+      "prior_contributions": "1333333.33",
+      "wire_ref": "WIRE-DD04-C-0004"
+    },
+    {
+      "lp_id": "LP-C-0005",
+      "name": "Crestview Family Office Holdings 180",
+      "class": "Class C",
+      "commitment": "666666.67",
+      "side_letter": false,
+      "prior_contributions": "666666.67",
+      "wire_ref": "WIRE-DD04-C-0005"
+    },
+    {
+      "lp_id": "LP-C-0006",
+      "name": "Atlantic Public Employees Pension Fund 181",
+      "class": "Class C",
+      "commitment": "3333333.33",
+      "side_letter": true,
+      "prior_contributions": "3333333.33",
+      "wire_ref": "WIRE-DD04-C-0006"
+    },
+    {
+      "lp_id": "LP-C-0007",
+      "name": "Pacific Medical Research Endowment 182",
+      "class": "Class C",
+      "commitment": "2666666.67",
+      "side_letter": false,
+      "prior_contributions": "2666666.67",
+      "wire_ref": "WIRE-DD04-C-0007"
+    },
+    {
+      "lp_id": "LP-C-0008",
+      "name": "Northern National Investment Corporation 183",
+      "class": "Class C",
+      "commitment": "2000000.00",
+      "side_letter": false,
+      "prior_contributions": "2000000.00",
+      "wire_ref": "WIRE-DD04-C-0008"
+    },
+    {
+      "lp_id": "LP-C-0009",
+      "name": "Southern Global Reinsurance Holdings 184",
+      "class": "Class C",
+      "commitment": "1333333.33",
+      "side_letter": false,
+      "prior_contributions": "1333333.33",
+      "wire_ref": "WIRE-DD04-C-0009"
+    },
+    {
+      "lp_id": "LP-C-0010",
+      "name": "Eastern Private Capital Partners 185",
+      "class": "Class C",
+      "commitment": "666666.67",
+      "side_letter": false,
+      "prior_contributions": "666666.67",
+      "wire_ref": "WIRE-DD04-C-0010"
+    },
+    {
+      "lp_id": "LP-C-0011",
+      "name": "Western Municipal Workers Retirement Trust 186",
+      "class": "Class C",
+      "commitment": "3333333.33",
+      "side_letter": false,
+      "prior_contributions": "3333333.33",
+      "wire_ref": "WIRE-DD04-C-0011"
+    },
+    {
+      "lp_id": "LP-C-0012",
+      "name": "Highland Liberal Arts College Endowment 187",
+      "class": "Class C",
+      "commitment": "2666666.67",
+      "side_letter": false,
+      "prior_contributions": "2666666.67",
+      "wire_ref": "WIRE-DD04-C-0012"
+    },
+    {
+      "lp_id": "LP-C-0013",
+      "name": "Lowland Government Pension Global Fund 188",
+      "class": "Class C",
+      "commitment": "2000000.00",
+      "side_letter": false,
+      "prior_contributions": "2000000.00",
+      "wire_ref": "WIRE-DD04-C-0013"
+    },
+    {
+      "lp_id": "LP-C-0014",
+      "name": "Coastal Continental Insurance General Account 189",
+      "class": "Class C",
+      "commitment": "1333333.33",
+      "side_letter": false,
+      "prior_contributions": "1333333.33",
+      "wire_ref": "WIRE-DD04-C-0014"
+    },
+    {
+      "lp_id": "LP-C-0015",
+      "name": "Capital Legacy Multi-Family Office 190",
+      "class": "Class C",
+      "commitment": "666666.67",
+      "side_letter": false,
+      "prior_contributions": "666666.67",
+      "wire_ref": "WIRE-DD04-C-0015"
+    },
+    {
+      "lp_id": "LP-C-0016",
+      "name": "Meridian Firefighters & Police Pension Board 191",
+      "class": "Class C",
+      "commitment": "3333333.33",
+      "side_letter": false,
+      "prior_contributions": "3333333.33",
+      "wire_ref": "WIRE-DD04-C-0016"
+    },
+    {
+      "lp_id": "LP-C-0017",
+      "name": "Cascade Hospital Foundation Endowment 192",
+      "class": "Class C",
+      "commitment": "2666666.67",
+      "side_letter": false,
+      "prior_contributions": "2666666.67",
+      "wire_ref": "WIRE-DD04-C-0017"
+    },
+    {
+      "lp_id": "LP-C-0018",
+      "name": "Granite Strategic Reserve Investment Office 193",
+      "class": "Class C",
+      "commitment": "2000000.00",
+      "side_letter": false,
+      "prior_contributions": "2000000.00",
+      "wire_ref": "WIRE-DD04-C-0018"
+    },
+    {
+      "lp_id": "LP-C-0019",
+      "name": "Cedar Provident Annuity Fund 194",
+      "class": "Class C",
+      "commitment": "1333333.33",
+      "side_letter": false,
+      "prior_contributions": "1333333.33",
+      "wire_ref": "WIRE-DD04-C-0019"
+    },
+    {
+      "lp_id": "LP-C-0020",
+      "name": "Harbor Heritage Trust Advisors 195",
+      "class": "Class C",
+      "commitment": "666666.67",
+      "side_letter": false,
+      "prior_contributions": "666666.67",
+      "wire_ref": "WIRE-DD04-C-0020"
+    },
+    {
+      "lp_id": "LP-C-0021",
+      "name": "Summit University Faculty Retirement Plan 196",
+      "class": "Class C",
+      "commitment": "3333333.33",
+      "side_letter": true,
+      "prior_contributions": "3333333.33",
+      "wire_ref": "WIRE-DD04-C-0021"
+    },
+    {
+      "lp_id": "LP-C-0022",
+      "name": "Aurora Cultural Institute Endowment 197",
+      "class": "Class C",
+      "commitment": "2666666.67",
+      "side_letter": false,
+      "prior_contributions": "2666666.67",
+      "wire_ref": "WIRE-DD04-C-0022"
+    },
+    {
+      "lp_id": "LP-C-0023",
+      "name": "Sterling National Heritage Fund 198",
+      "class": "Class C",
+      "commitment": "2000000.00",
+      "side_letter": false,
+      "prior_contributions": "2000000.00",
+      "wire_ref": "WIRE-DD04-C-0023"
+    },
+    {
+      "lp_id": "LP-C-0024",
+      "name": "Pioneer Guardian Casualty Investments 199",
+      "class": "Class C",
+      "commitment": "1333333.33",
+      "side_letter": false,
+      "prior_contributions": "1333333.33",
+      "wire_ref": "WIRE-DD04-C-0024"
+    },
+    {
+      "lp_id": "LP-C-0025",
+      "name": "Crestview Summit Family Investments 200",
+      "class": "Class C",
+      "commitment": "666666.67",
+      "side_letter": false,
+      "prior_contributions": "666666.67",
+      "wire_ref": "WIRE-DD04-C-0025"
+    }
+  ]
+}

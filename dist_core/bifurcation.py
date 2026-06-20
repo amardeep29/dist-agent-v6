@@ -26,6 +26,44 @@ def round_2(val):
     return val.quantize(D("0.01"), rounding=ROUND_HALF_UP)
 
 
+def _largest_remainder_round(raw_amounts, target_total):
+    """
+    Round a list of raw Decimal amounts to cents and distribute the rounding
+    residual via the largest-remainder method so the per-item cents sum EXACTLY
+    to ``target_total`` (also a cent-quantized Decimal).
+
+    This mirrors the residual technique used on the ROC-only path: round each
+    amount, measure the residual vs the target, then push ±$0.01 to the items
+    whose fractional remainders are largest (or smallest, for a negative
+    residual). Handles negative tiers (e.g. GP catch-up / fees / carry) and
+    empty input. Returns a list of cent-quantized Decimals parallel to the input.
+    """
+    n = len(raw_amounts)
+    if n == 0:
+        return []
+
+    rounded = [round_2(r) for r in raw_amounts]
+    rounded_total = sum(rounded, ZERO)
+    residual = round_2(target_total) - rounded_total
+
+    if residual == ZERO:
+        return rounded
+
+    # Fractional remainder of each raw amount (signed). For a positive residual
+    # we add pennies to the LARGEST remainders first; for a negative residual we
+    # subtract from the SMALLEST remainders first.
+    remainders = [(i, raw_amounts[i] - rounded[i]) for i in range(n)]
+    remainders.sort(key=lambda x: x[1], reverse=(residual > ZERO))
+
+    penny = D("0.01") if residual > ZERO else D("-0.01")
+    steps = int((abs(residual) / D("0.01")).to_integral_value(rounding=ROUND_HALF_UP))
+    for j in range(steps):
+        idx = remainders[j % n][0]
+        rounded[idx] = rounded[idx] + penny
+
+    return rounded
+
+
 def clawback_test(total_proceeds, total_invested, gp_carry_taken, carry_pct=D("0.20")):
     proceeds = to_d(total_proceeds); invested = to_d(total_invested)
     taken = to_d(gp_carry_taken); carry = to_d(carry_pct)
@@ -174,43 +212,74 @@ def per_lp_bifurcation(class_waterfall, lp_register, roc_only_amount=None, fund_
         return {"distribution_type": "waterfall_bifurcation", "lp_rows": [],
                 "fund_total": {}, "reconciliation": [], "tie_out_pass": False}
 
-    for lp in active_lps:
-        cls = str(lp.get("class", "") or "")
-        # Normalize class name: "Class A" → "A"
-        cls_key = cls.replace("Class ", "").strip()
-        cw = class_waterfall.get(cls_key) or class_waterfall.get(cls)
-        if cw is None:
-            continue
+    # Monetary columns that get per-class, per-column largest-remainder footing.
+    # Each maps the per-LP row key → the class-tier source key in class_waterfall.
+    FOOTED_COLUMNS = [
+        ("roc", "tier1_roc"),
+        ("pref", "tier2_pref"),
+        ("gain_gross", "profit_gross"),
+        ("gp_catchup", "gp_catchup"),
+        ("mgmt_fees", "mgmt_fees"),
+        ("gp_carry", "gp_carry"),
+        ("lp_carry", "lp_carry"),
+    ]
 
+    # Build the LP rows class-by-class so largest-remainder footing can run
+    # independently within each class, per monetary column.
+    for cls_key in class_waterfall:
+        cw = class_waterfall[cls_key]
         class_commit = to_d(cw["commitment"])
         if class_commit <= ZERO:
             continue
-        class_share = to_d(lp["commitment"]) / class_commit
 
-        roc = to_d(cw["tier1_roc"]) * class_share
-        pref = to_d(cw["tier2_pref"]) * class_share
-        gain = to_d(cw["profit_gross"]) * class_share
-        catchup = to_d(cw["gp_catchup"]) * class_share
-        fees = to_d(cw["mgmt_fees"]) * class_share
-        carry_gp = to_d(cw["gp_carry"]) * class_share
-        carry_lp = to_d(cw["lp_carry"]) * class_share
+        # Members of this class (match "A" and "Class A" forms).
+        members = []
+        for lp in active_lps:
+            cls = str(lp.get("class", "") or "")
+            lp_key = cls.replace("Class ", "").strip()
+            if lp_key == cls_key or cls == cls_key:
+                members.append((lp, cls))
+        if not members:
+            continue
 
-        total_lp = roc + pref + carry_lp
-        # GP portion stored as positive (catch-up + fees + carry are negative
-        # in the waterfall, but GP portion is a positive reference amount)
-        gp_portion = abs(catchup) + abs(fees) + abs(carry_gp)
+        # Compute the raw (unrounded) share for every footed column, then apply
+        # largest-remainder so per-LP cents sum EXACTLY to the class tier.
+        # footed[col] = list (parallel to members) of rounded Decimal amounts.
+        footed = {}
+        for row_key, src_key in FOOTED_COLUMNS:
+            tier_total = round_2(to_d(cw[src_key]))
+            raws = []
+            for lp, _cls in members:
+                share = to_d(lp["commitment"]) / class_commit
+                raws.append(to_d(cw[src_key]) * share)
+            footed[row_key] = _largest_remainder_round(raws, tier_total)
 
-        lp_rows.append({
-            "lp_id": lp["lp_id"], "name": lp["name"], "class": cls,
-            "commitment": to_d(lp["commitment"]),
-            "class_share": class_share,
-            "roc": round_2(roc), "pref": round_2(pref),
-            "gain_gross": round_2(gain),
-            "gp_catchup": round_2(catchup), "mgmt_fees": round_2(fees),
-            "gp_carry": round_2(carry_gp), "lp_carry": round_2(carry_lp),
-            "total_lp_take_away": round_2(total_lp),
-            "gp_portion_ref": round_2(gp_portion),
-        })
+        # Assemble rows; total_lp_take_away is RE-DERIVED from the footed
+        # roc+pref+lp_carry so the column is internally consistent. The internal
+        # gp_portion_ref aggregates the footed GP columns (positive reference).
+        for i, (lp, cls) in enumerate(members):
+            roc = footed["roc"][i]
+            pref = footed["pref"][i]
+            gain = footed["gain_gross"][i]
+            catchup = footed["gp_catchup"][i]
+            fees = footed["mgmt_fees"][i]
+            carry_gp = footed["gp_carry"][i]
+            carry_lp = footed["lp_carry"][i]
+
+            total_lp = roc + pref + carry_lp
+            gp_portion = abs(catchup) + abs(fees) + abs(carry_gp)
+
+            lp_rows.append({
+                "lp_id": lp["lp_id"], "name": lp["name"], "class": cls,
+                "commitment": to_d(lp["commitment"]),
+                "class_share": to_d(lp["commitment"]) / class_commit,
+                "roc": roc, "pref": pref,
+                "gain_gross": gain,
+                "gp_catchup": catchup, "mgmt_fees": fees,
+                "gp_carry": carry_gp, "lp_carry": carry_lp,
+                "total_lp_take_away": total_lp,
+                "gp_portion_ref": round_2(gp_portion),
+            })
 
     # ── Class subtotals ──────────────────────────────────────
     class_subtotals = {}

@@ -2,7 +2,7 @@
 """
 Distribution Approval — Two-stage approval chain.
 
-Stage 1: Fund Admin review → approve / forward / reject / hold
+Stage 1: Fund Admin review → hold / revise / reject / approve
 Stage 2: GP dual sign-off (two authorized signatories)
 
 The approval gate must clear BEFORE payment. Notice-review balance
@@ -15,7 +15,7 @@ import json, os
 from datetime import datetime, timezone
 
 VALID_ACTIONS = {
-    "fund_admin": ["approve", "forward", "reject", "hold"],
+    "fund_admin": ["hold", "revise", "reject", "approve"],
     "gp_signoff": ["approve", "reject"],
 }
 
@@ -102,8 +102,8 @@ def submit_approval(approval, actor, action, notes=None):
         approval["status"] = "ON_HOLD"
         return approval
 
-    if action == "forward":
-        approval["status"] = "FORWARDED"
+    if action == "revise":
+        approval["status"] = "REVISE_REQUESTED"
         return approval
 
     # Approve

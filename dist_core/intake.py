@@ -2,10 +2,15 @@
 """
 Distribution Intake — Receive handoff, normalize into a distribution work order.
 
+This agent NEVER computes the waterfall. It STARTS from a pushed, completed
+handoff and validates it against the handoff contract before proceeding.
+
 Three intake modes:
-  1. waterfall_handoff: reads distribution_handoff.json from waterfall engine
+  1. waterfall_handoff: reads a pushed distribution handoff (the completed
+     waterfall from a separate agent), validated via handoff.validate_handoff.
   2. manual: fund admin enters distribution parameters directly (JSON)
-  3. router_handoff: receives structured work order from the router agent (future)
+  3. router_handoff: receives a structured work order from the router agent,
+     which may embed a handoff dict that is validated and folded in.
 
 All modes normalize into the same DistributionWorkOrder schema, which is
 consumed by dd-validation as the next step.
@@ -14,8 +19,9 @@ import json, os, hashlib
 from datetime import datetime, timezone
 from decimal import Decimal as D
 
+from dist_core import handoff
+
 REQUIRED_FIELDS = {
-    "waterfall_handoff": ["handoff_type", "class_waterfall", "lp_register"],
     "manual": ["distribution_type", "fund_id", "dist_id", "amount", "lp_register_path"],
     "router_handoff": ["source", "intent", "fund_id", "dist_id"],
 }
@@ -31,15 +37,19 @@ def _sha256_file(path):
 
 def intake_waterfall_handoff(handoff_path):
     """
-    Ingest a distribution_handoff.json from the waterfall engine.
-    Validates required fields, attaches file hash, normalizes to work order.
+    Ingest a pushed, completed distribution handoff.
+
+    The handoff contract is enforced FIRST via handoff.validate_handoff; on
+    failure the run is rejected with the precise contract errors. This agent
+    never computes the waterfall — a non-conforming handoff is a hard reject,
+    not something to fill in.
     """
     with open(handoff_path) as f:
         data = json.load(f)
 
-    missing = [k for k in REQUIRED_FIELDS["waterfall_handoff"] if k not in data]
-    if missing:
-        return {"status": "REJECT", "reason": f"Missing fields: {missing}"}
+    result = handoff.validate_handoff(data)
+    if not result["ok"]:
+        return {"status": "REJECT", "reason": "; ".join(result["errors"])}
 
     work_order = {
         "intake_mode": "waterfall_handoff",
@@ -47,11 +57,14 @@ def intake_waterfall_handoff(handoff_path):
         "distribution_type": "waterfall_bifurcation",
         "fund_id": data.get("fund_id"),
         "fund_name": data.get("fund_name"),
-        "dist_id": data.get("scenario", "DD-XX"),
+        "dist_id": data["dist_id"],
+        "deal_ref": data.get("deal_ref"),
         "period": data.get("period"),
+        "value_date": data.get("value_date"),
         "total_distributed": data.get("total_distributed"),
         "total_lp": data.get("total_lp"),
         "total_gp": data.get("total_gp"),
+        "class_waterfall": data.get("class_waterfall"),
         "class_count": len(data.get("class_waterfall", {})),
         "lp_count": len([lp for lp in data.get("lp_register", [])
                          if not str(lp.get("class", "")).upper().startswith("GP")]),
@@ -113,12 +126,24 @@ def intake_router_handoff(work_order_from_router):
     """
     Receive a structured work order from the centralized router agent.
     The router has already parsed the email and classified the intent.
-    This mode normalizes the router's output to our internal schema.
+
+    If the router work order embeds a `handoff` dict, it is validated via
+    handoff.validate_handoff (a non-conforming embedded handoff is a hard
+    reject) and its fields are folded into the normalized work order — so a
+    routed run starts from the same validated contract as a direct push.
     """
     data = work_order_from_router
     missing = [k for k in REQUIRED_FIELDS["router_handoff"] if k not in data]
     if missing:
         return {"status": "REJECT", "reason": f"Missing fields: {missing}"}
+
+    embedded = data.get("handoff")
+    handoff_data = None
+    if embedded is not None:
+        result = handoff.validate_handoff(embedded)
+        if not result["ok"]:
+            return {"status": "REJECT", "reason": "; ".join(result["errors"])}
+        handoff_data = embedded
 
     work_order = {
         "intake_mode": "router_handoff",
@@ -134,6 +159,28 @@ def intake_router_handoff(work_order_from_router):
         "raw_data": data,
         "status": "ACCEPTED",
     }
+
+    if handoff_data is not None:
+        work_order.update({
+            "distribution_type": "waterfall_bifurcation",
+            "fund_id": handoff_data.get("fund_id", work_order["fund_id"]),
+            "fund_name": handoff_data.get("fund_name", work_order["fund_name"]),
+            "dist_id": handoff_data.get("dist_id", work_order["dist_id"]),
+            "deal_ref": handoff_data.get("deal_ref"),
+            "period": handoff_data.get("period", work_order["period"]),
+            "value_date": handoff_data.get("value_date"),
+            "total_distributed": handoff_data.get("total_distributed"),
+            "total_lp": handoff_data.get("total_lp"),
+            "total_gp": handoff_data.get("total_gp"),
+            "class_waterfall": handoff_data.get("class_waterfall"),
+            "class_count": len(handoff_data.get("class_waterfall", {})),
+            "lp_count": len([
+                lp for lp in handoff_data.get("lp_register", [])
+                if not str(lp.get("class", "")).upper().startswith("GP")
+            ]),
+            "gate_status": handoff_data.get("gate_status"),
+        })
+
     return work_order
 
 

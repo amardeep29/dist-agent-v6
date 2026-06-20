@@ -90,6 +90,7 @@ def generate_notice_html(dist_id, fund_name, lp_name, lp_entity,
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     notice_date = nd.get("notice_date", gen[:10])
     value_date = nd.get("value_date", "")
+    due_date = nd.get("due_date", "")
     dist_type = nd.get("distribution_type", "")
 
     # -- Allocation rows (waterfall vs ROC-only) --
@@ -159,6 +160,7 @@ def generate_notice_html(dist_id, fund_name, lp_name, lp_entity,
 <table>
 <tr><td>Distribution ID</td><td>{dist_id}</td></tr>
 <tr><td>Value Date</td><td>{value_date}</td></tr>
+<tr><td>Payment Due Date</td><td><strong>{due_date or chr(8212)}</strong></td></tr>
 <tr><td>Distribution Type</td><td><strong>{dist_type}</strong></td></tr>
 </table></div>
 <div class="s"><h2>Your Allocation</h2>
@@ -239,12 +241,22 @@ def generate_eod_report_html(dist_id, fund_name, report_date, lp_statuses,
         )
 
     # -- Settlement rate colour --
-    rate = float(sm.get("settlement_rate_pct", 0))
+    # Accept settlement_rate_pct (preferred) or fall back to pct_sent.
+    rate = float(sm.get("settlement_rate_pct", sm.get("pct_sent", 0)) or 0)
     rate_colour = "#15803d" if rate >= 95 else ("#d97706" if rate >= 75 else "#dc2626")
 
-    # -- Per-LP table rows --
+    # -- Percent sent / pending (settled vs expected, to the due date) --
+    pct_sent = sm.get("pct_sent")
+    pct_pending = sm.get("pct_pending")
+    pct_sent_disp = f"{float(pct_sent):.1f}%" if pct_sent is not None else "—"
+    pct_pending_disp = f"{float(pct_pending):.1f}%" if pct_pending is not None else "—"
+
+    # -- Per-LP table rows (incl. exception reason + action) --
     lp_rows = ""
     for lp in statuses:
+        reason = lp.get("exception_reason", "none")
+        reason_disp = "—" if not reason or reason == "none" else str(reason).replace("_", " ")
+        action_disp = lp.get("action_taken") or "—"
         lp_rows += (
             f"<tr>"
             f"<td>{lp.get('lp_name', chr(8212))}</td>"
@@ -253,6 +265,8 @@ def generate_eod_report_html(dist_id, fund_name, report_date, lp_statuses,
             f"<td>{lp.get('wire_ref', chr(8212))}</td>"
             f"<td>{lp.get('settlement_date', chr(8212))}</td>"
             f"<td>{_settle_badge(lp.get('status', ''))}</td>"
+            f"<td>{reason_disp}</td>"
+            f"<td>{action_disp}</td>"
             f"</tr>\n"
         )
 
@@ -310,7 +324,7 @@ def generate_eod_report_html(dist_id, fund_name, report_date, lp_statuses,
     if audit_hash:
         audit_frag = f" &middot; Audit: {audit_hash[:16]}&hellip;"
 
-    no_lp = "<tr><td colspan='6'>No LP records</td></tr>"
+    no_lp = "<tr><td colspan='8'>No LP records</td></tr>"
     no_bd = "<div class='breakdown-item'><div class='bl'>No Data</div></div>"
 
     html = f"""<!DOCTYPE html>
@@ -331,6 +345,8 @@ def generate_eod_report_html(dist_id, fund_name, report_date, lp_statuses,
 <div class="k"><div class="l">Total Settled</div><div class="v">{_fmt(sm.get('total_settled'))}</div></div>
 <div class="k"><div class="l">Total Pending</div><div class="v">{_fmt(sm.get('total_pending'))}</div></div>
 <div class="k"><div class="l">Returned / Failed</div><div class="v">{_fmt(sm.get('total_returned'))}</div></div>
+<div class="k"><div class="l">% Sent</div><div class="v" style="color:#15803d">{pct_sent_disp}</div></div>
+<div class="k"><div class="l">% Pending</div><div class="v" style="color:#d97706">{pct_pending_disp}</div></div>
 <div class="k"><div class="l">Settlement Rate</div><div class="v" style="color:{rate_colour}">{rate:.1f}%</div></div>
 </div>
 <div class="bar"><div class="fill" style="width:{rate:.0f}%"></div></div>
@@ -339,6 +355,7 @@ def generate_eod_report_html(dist_id, fund_name, report_date, lp_statuses,
 <table><thead><tr>
 <th>LP Name</th><th class="n">Expected Amount</th><th class="n">Settled Amount</th>
 <th>Wire Ref</th><th>Settlement Date</th><th>Status</th>
+<th>Exception Reason</th><th>Action Taken</th>
 </tr></thead>
 <tbody>{lp_rows if lp_rows else no_lp}</tbody></table></div>
 <div class="s"><h2>Settlement Breakdown by Status</h2>

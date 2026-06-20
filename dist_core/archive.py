@@ -48,22 +48,51 @@ BUNDLE_FOLDERS = [
 RETENTION_POLICY = "7-years-mandatory"
 RETENTION_YEARS = 7
 
-# GP labels we refuse to ship in any LP-facing deliverable (case-insensitive).
-GP_LEAKAGE_TOKENS = [
+# Human-readable GP labels we refuse to ship in any LP-facing deliverable
+# (case-insensitive). A match here is ALWAYS a hard stop — these are prose
+# labels a human would read, not bare JSON field names.
+GP_LEAKAGE_LABELS = [
     "gp carry",
     "carried interest",
     "gp catch",
     "gp portion",
     "gp take",
-    "gp_carry",
-    "gp_takeaway",
 ]
+
+# Back-compat alias (older callers/tests referenced GP_LEAKAGE_TOKENS).
+GP_LEAKAGE_TOKENS = GP_LEAKAGE_LABELS
+
+# Control-flag / audit field names that legitimately mention "gp" but carry no
+# GP economics. These are allow-listed: a key match against any of these is
+# IGNORED even when its value is truthy. (Names compared case-insensitively.)
+GP_CONTROL_FLAG_ALLOWLIST = {
+    "gp_redaction_verified",
+    "clawback_verdict",
+    "gp_redaction",
+    "gp_leak_scan",
+    "gp_scan_clean",
+    "gp_omitted",
+}
+
+# Matches a JSON-style "gp_*" key with a numeric value, e.g.:
+#   "gp_carry": 10637783.75   or   "gp_take_away" : -668932.54
+# Captures (key, numeric_value). Quotes optional around the value for non-JSON.
+_GP_KEY_VALUE_RE = re.compile(
+    r'["\']?(gp_[A-Za-z0-9_]+)["\']?\s*:\s*["\']?'
+    r'(-?\d[\d,]*(?:\.\d+)?)["\']?',
+)
 
 # Extensions we scan for GP leakage (human-readable deliverables).
 _SCAN_EXTS = {".html", ".htm", ".xlsx", ".json", ".csv", ".txt"}
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _FILENAME_RE = re.compile(r".+\.[A-Za-z0-9]{1,8}$")
+
+# Intermediate / scratch directory names that must NEVER be ingested into the
+# bundle even if they happen to land inside run_dir. The pipeline places scratch
+# as a SIBLING of run_dir, but we defend in depth: any such dir encountered
+# while walking run_dir is pruned.
+_SCRATCH_DIR_NAMES = {"scratch", "_scratch", "intermediate", "_intermediate", "tmp", "_tmp"}
 
 
 # ── Hashing helpers (Decimal-free, plain bytes) ──────────────────────────────
@@ -308,21 +337,59 @@ def _extract_text(path, ext):
         return ""
 
 
+def _gp_value_is_nonzero(raw):
+    """True iff the captured numeric string represents a non-zero amount."""
+    cleaned = raw.replace(",", "").strip()
+    try:
+        from decimal import Decimal
+        return Decimal(cleaned) != Decimal("0")
+    except Exception:
+        return False
+
+
 def _scan_for_gp_leakage(path, ext):
     """
-    Return (token, line_no) for the first GP label found, else None.
-    Case-insensitive. HARD STOP is raised by the caller.
+    VALUE-AWARE GP-leakage scan. Return (token, line_no) for the first genuine
+    GP economic leak found, else None. HARD STOP is raised by the caller.
+
+    A leak is ONLY one of:
+      1. A human-readable GP *label* in a rendered deliverable
+         (e.g. "GP Carry", "carried interest", "gp catch", "gp portion",
+         "gp take"); OR
+      2. A "gp_*" JSON-style key whose numeric value is NON-ZERO and whose key
+         is not an allow-listed control flag.
+
+    Deliberately NOT flagged:
+      * a bare field NAME alone (a "gp_*" key with no/zero value),
+      * zero-valued GP fields (e.g. {"gp_take_away": 0}),
+      * allow-listed audit/control flags (gp_redaction_verified, clawback_verdict).
     """
     text = _extract_text(path, ext)
     if not text:
         return None
     lowered = text.lower()
+
     hits = []
-    for token in GP_LEAKAGE_TOKENS:
-        idx = lowered.find(token)
+
+    # (1) Human-readable labels — always a leak.
+    for label in GP_LEAKAGE_LABELS:
+        idx = lowered.find(label)
         if idx != -1:
             line_no = lowered.count("\n", 0, idx) + 1
-            hits.append((idx, token, line_no))
+            hits.append((idx, label, line_no))
+
+    # (2) "gp_*" keys with a NON-ZERO numeric value (skip allow-listed flags).
+    for m in _GP_KEY_VALUE_RE.finditer(text):
+        key = m.group(1)
+        value = m.group(2)
+        if key.lower() in GP_CONTROL_FLAG_ALLOWLIST:
+            continue
+        if not _gp_value_is_nonzero(value):
+            continue
+        idx = m.start()
+        line_no = text.count("\n", 0, idx) + 1
+        hits.append((idx, f"{key}={value}", line_no))
+
     if not hits:
         return None
     hits.sort(key=lambda t: t[0])
@@ -404,8 +471,10 @@ def _render_readme(manifest):
         "GP payable legs) are computed internally for correctness — waterfall "
         "cascade, per-LP bifurcation, JE balancing, clawback, tie-outs — but are "
         "**never rendered** in any deliverable in this bundle. Every human-readable "
-        "file copied here was scanned for GP labels and HARD-STOPs on any hit; a "
-        "clean scan is recorded as `gp_redaction_verified: true` in the manifest."
+        "file copied here was scanned, value-aware, for GP economic leakage — a GP "
+        "dollar value or human label — and HARD-STOPs on any hit; bare field names, "
+        "zero-valued GP fields, and audit control flags are ignored. A clean scan is "
+        "recorded as `gp_redaction_verified: true` in the manifest."
     )
     lines.append("")
     lines.append("## Folder guide")
@@ -540,10 +609,22 @@ def build_distribution_bundle(run_dir, audit_path, meta, output_root=None):
             entry["recorded_hash_match"] = hash_match
         files_meta.append(entry)
 
-    # Walk run_dir (handle subdirs gracefully; route by basename).
-    for root, _dirs, files in os.walk(run_dir):
+    # Walk ONLY run_dir (handle subdirs gracefully; route by basename).
+    # A scratch / intermediate dir is placed by the pipeline as a SIBLING of
+    # run_dir, so os.walk(run_dir) never reaches it. Defense in depth: prune any
+    # scratch-named subdir if one ever lands inside run_dir, and skip files that
+    # do not resolve under run_dir (e.g. symlinks pointing at a sibling scratch).
+    run_dir_prefix = run_dir + os.sep
+    for root, dirs, files in os.walk(run_dir):
+        # Prune scratch/intermediate subdirs in place so os.walk won't descend.
+        dirs[:] = [d for d in dirs if d.lower() not in _SCRATCH_DIR_NAMES]
         for fn in sorted(files):
-            _process_file(os.path.join(root, fn))
+            src = os.path.join(root, fn)
+            real = os.path.realpath(src)
+            # Only archive files that genuinely live under run_dir.
+            if not (real == run_dir or real.startswith(run_dir_prefix)):
+                continue
+            _process_file(src)
 
     # ── Step 6: copy the audit log verbatim as events.jsonl ──────────────────
     events_dest = os.path.join(archive_root, "events.jsonl")

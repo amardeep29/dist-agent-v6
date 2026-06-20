@@ -1,88 +1,102 @@
 ---
 name: dist-agent-main
-description: "Main orchestrator for the Distribution Agent — handles both waterfall events (exit/impairment/recovery) and distribution events (ROC, carry, waterfall proceeds). Determines the correct workflow path, invokes sub-skills in sequence, enforces hard stops, and produces an examination-ready audit trail. Use whenever a distribution or waterfall event needs processing — this is the entry point for the entire distribution pipeline. Also use when the user mentions distribution, waterfall, LP bifurcation, carried interest split, return of capital, DD-01/02/03/04, or any fund distribution event."
+description: "Main orchestrator for the Distribution Agent — consumes a completed waterfall handoff and runs the downstream distribution pipeline: validate → bifurcate → book → review → approve → distribute → reconcile → close → archive. Determines the intake trigger, invokes sub-skills in sequence, enforces hard stops, and produces an examination-ready audit trail. This agent NEVER computes or recomputes the waterfall. Use whenever a completed distribution handoff needs processing — this is the entry point for the downstream distribution pipeline. Also use when the user mentions distribution intake, LP bifurcation, per-LP allocation, distribution notices, return of capital, DD-01/02/03/04, or any fund distribution event handed off from the waterfall agent."
 ---
 
 # Distribution Agent — Main Orchestrator
 
-This is the **entry point** for every distribution and waterfall event. It determines the correct workflow path, invokes sub-skills in sequence, enforces hard stops, and produces an examination-ready audit trail.
+This is the **entry point** for the downstream distribution pipeline. It receives a completed waterfall handoff, determines the intake trigger, invokes sub-skills in sequence, enforces hard stops, and produces an examination-ready audit trail.
+
+> ## GOLDEN RULE
+> **This agent never computes or recomputes the waterfall. It consumes a completed handoff.**
+> The waterfall cascade (European/American, class-level bifurcation, clawback, scenario comparison) is owned by a **separate waterfall agent** that pushes a finished, footing handoff into this agent. This agent only validates → bifurcates (splits the already-computed class tiers down to each LP) → books → reviews → approves → distributes → reconciles → closes → archives.
 
 > **Compute and report only — never posts journal entries, never moves money, never sends notices.** Every output is a draft deliverable staged for human review.
 
-> **All rendered output shows LP distribution figures only.** GP carried interest, GP catch-up, and GP payable legs are computed wherever correctness requires them (waterfall cascade, bifurcation, JE balancing, clawback, tie-outs) but are redacted from every deliverable — they survive only in memory and the audit chain. The final deliverable is an organized, signed bundle (numbered folder taxonomy) produced by `dd-audit-archive`.
+> **All rendered output shows LP distribution figures only.** GP carried interest, GP catch-up, and GP payable legs are present in the pushed handoff and are used wherever correctness requires them (per-LP bifurcation, JE balancing, tie-outs) but are redacted from every deliverable — they survive only in memory and the audit chain. The final deliverable is an organized, signed bundle (numbered folder taxonomy) produced by `dd-audit-archive`.
 
 ## Architecture
 
-The distribution agent covers two connected workflows under one agent:
+The distribution agent is a **pure consumer of a completed waterfall handoff**. The waterfall lives in a separate agent/region and is out of scope here.
 
-**Waterfall workflow** (`wf-*` skills): Given exit/impairment/recovery data + fund parameters, compute the European and American waterfall cascades with class-level bifurcation, clawback testing, and scenario comparison. Produce a `distribution_handoff.json` that feeds the distribution workflow.
+**Distribution pipeline** (`dd-*` skills): Given a completed handoff that already carries the full per-class waterfall bifurcation, validate every LP, split the pushed class tiers down to each LP, draft balanced journal entries, independently re-verify, draft notices and ILPA statements, manage approvals, orchestrate payment, reconcile settlement, close capital accounts, and archive an organized signed bundle.
 
-**Distribution workflow** (`dd-*` skills): Given a waterfall handoff (or direct ROC parameters), compute per-LP allocations, generate journal entries, produce notices, manage approvals, orchestrate payment, and close.
-
-The shared math library is **`dist_core`** — vendored at the plugin root. All arithmetic is Decimal, pinned, deterministic. Sub-skills never regenerate math — they build typed inputs and call pinned `dist_core` functions.
+The shared math library is **`dist_core`** — vendored at the plugin root. All arithmetic is Decimal, pinned, deterministic. Sub-skills never regenerate math — they build typed inputs and call pinned `dist_core` functions. `dist_core.bifurcation` holds the per-LP split (it is **not** a waterfall engine — the cascade has been removed from this agent).
 
 ```python
 import sys, os
 sys.path.insert(0, os.environ.get("DIST_AGENT_ROOT", "."))
 import dist_core
-from dist_core.waterfall import per_lp_bifurcation
+from dist_core.bifurcation import per_lp_bifurcation
 from dist_core.journal import generate_waterfall_je
 ```
 
+## The handoff contract
+
+The handoff is the **only way distribution work begins**. A valid handoff carries a header (`fund_id`, `fund_name`, `dist_id`, `deal_ref`, `period`, `value_date`, `gate_status`, `total_distributed`, `total_lp`, `total_gp`), a `class_waterfall` where **every class carries its full bifurcation tiers** (`commitment`, `tier1_roc`, `tier2_pref`, `profit_gross`, `gp_catchup`, `mgmt_fees`, `gp_carry`, `lp_carry`, `lp_take_away`, `gp_take_away`), and a non-empty `lp_register`.
+
+> **A handoff lacking per-class bifurcation is REJECTED at intake.** If any class is missing its tier breakdown, intake returns `REJECT` and the pipeline does not start. This agent does not fill in, infer, or recompute the missing waterfall — it sends the handoff back.
+
 ## Workflow decision tree
 
+The pipeline **starts at intake**. There is no waterfall branch — the cascade has already run in the separate waterfall agent. Intake recognizes four triggers, all of which must resolve to a completed handoff (carrying the full per-class bifurcation) before the pipeline proceeds.
+
 ```
-Inbound event
+Intake (Step 1) — four triggers:
     │
-    ├─ Is this a WATERFALL event (exit/impairment/recovery)?
-    │   │
-    │   ├─ YES → wf-engine (run waterfall scenarios)
-    │   │         → wf-verify (verify calculations)
-    │   │         → emit distribution_handoff.json
-    │   │         → CONTINUE to distribution workflow below
-    │   │
-    │   └─ NO → Is this a ROC distribution (DD-01/02/03 style)?
-    │       │
-    │       ├─ YES → dd-intake (manual or router handoff)
-    │       │         → CONTINUE to distribution workflow below
-    │       │
-    │       └─ NO → Surface to human: unrecognized event type
+    ├─ T1  Waterfall push  (PRIMARY)  → completed handoff JSON, carries full bifurcation
+    ├─ T2  Fund-manager email          → distribution instruction → resolve to handoff
+    ├─ T3  System / API push           → final LP-number push       → resolve to handoff
+    └─ T4  Manual accountant entry      → accountant-keyed handoff
     │
-    └─ Distribution workflow (both paths converge here):
-        │
-        dd-intake          ← Step 1: Normalize handoff → work order
-        dd-validation      ← Step 2: KYC/AML/sanctions per LP
-        dd-allocation-calc ← Step 3: Per-LP bifurcation (ROC or waterfall)
-        dd-je-booking      ← Step 4: Draft journal entries
+    ├─ Handoff carries per-class bifurcation?
+    │     NO  → REJECT (pipeline does not start; sent back to waterfall agent)
+    │     YES → proceed
+    │
+    └─ Distribution pipeline:
+        dd-intake          ← Step 1: Validate handoff contract → work order
+        dd-validation      ← Step 2: KYC/AML/sanctions/eligibility/tax per LP
+                              + reconcile to Investor Allocation (IA) ledger
+                              + stage IR-team KYC email (draft, never sent)
+        dd-allocation-calc ← Step 3: Per-LP bifurcation — consume pushed tiers,
+                              largest-remainder footing (never recompute waterfall)
+        dd-je-booking      ← Step 4: Draft journal entries (LP-facing legs foot)
         dd-allocation-diff ← Step 5: 100% GATE (alternate algorithm)
         ──── HARD STOP if diff fails ────
-        dd-notice-draft    ← Step 6: Draft per-LP notices + ILPA
-        dd-approval        ← Step 7-8: Fund admin → GP dual sign-off
-        ──── HARD STOP if not FULLY_APPROVED ────
+        dd-notice-draft    ← Step 6: Per-LP notices + ILPA; due = notice + 3 business
+                              days; portal-upload-ready filenames
+        dd-approval        ← Step 7-8: accountant → fund manager
+                              actions: Hold / Revise / Reject / Approve
+        ──── notices release ONLY on fund-manager Approve (FULLY_APPROVED) ────
         dd-payment         ← Step 9: Wire release (balance check HARD STOP)
         ──── WIRES GO BEFORE NOTICES ────
-        dd-reconcile       ← Step 10-11: Settlement matching + EOD
-        dd-close           ← Step 12: Capital accounts + NAV + clawback
+        dd-reconcile       ← Step 10-11: Settlement matching + EOD;
+                              reports % sent / % pending + exception reasons + actions
+        dd-close           ← Step 12: Capital accounts + NAV; tie back to IA ledger
         dd-audit-archive   ← Step 13: Build organized signed bundle (TERMINAL)
         ──── HARD STOP on broken chain / hash mismatch / GP leak ────
 ```
 
-## Three intake modes
+## Four intake triggers
 
-1. **Waterfall handoff**: Waterfall engine produces `distribution_handoff.json` → `dd-intake` reads it → proceeds with waterfall bifurcation path
-2. **Manual entry**: Fund admin provides ROC parameters (amount, fund_size, LP register) → `dd-intake` normalizes → proceeds with ROC-only path
-3. **Router handoff** (future): Centralized router agent parses GP email, classifies intent, routes structured work order → `dd-intake` receives → determines path
+1. **T1 — Waterfall push (PRIMARY):** the separate waterfall agent pushes a completed handoff JSON that carries the full per-class bifurcation. `dd-intake` validates the contract and proceeds. This is the normal path.
+2. **T2 — Fund-manager email:** a fund-manager distribution instruction is parsed (reader-only, untrusted; missing fields surfaced for human follow-up) and resolved to the completed handoff.
+3. **T3 — System / API push:** a system pushes the final LP number / API payload, resolved to the completed handoff.
+4. **T4 — Manual accountant entry:** an accountant keys the completed handoff directly.
+
+In every case the **handoff contract is enforced** — a handoff lacking per-class bifurcation is `REJECT`ed at intake and the pipeline does not start.
 
 ## Hard stops and gates
 
 | Gate | Location | Condition | Effect |
 |------|----------|-----------|--------|
+| Handoff contract | dd-intake | Any class missing its bifurcation tiers | REJECT — pipeline does not start |
 | Allocation tie-out | dd-allocation-calc | Reconciliation checks fail | Blocks entire distribution |
 | Diff 100% gate | dd-allocation-diff | Any LP cell delta > $1.00 | Blocks notice drafting |
 | JE balance | dd-je-booking | Debits ≠ Credits | Blocks JE |
 | Sanctions | dd-validation | LP flagged on sanctions list | Excludes LP (HARD) |
 | Fund balance | dd-payment | Cash < total distribution | Blocks all wires |
-| Approval | dd-payment | Not FULLY_APPROVED | Blocks all wires |
+| Approval | dd-payment | Not FULLY_APPROVED (FM Approve) | Blocks all wires; notices held |
 
 ## Audit trail
 
@@ -97,8 +111,10 @@ This agent is **completely standalone** from the capital-call agent. Different f
 Each sub-skill has a flat `SKILL.md` describing its inputs, steps, and outputs. The main agent reads the relevant sub-skill when it reaches that step. Sub-skills reference `dist_core` for all deterministic math:
 
 ```python
-# Example: waterfall bifurcation from dd-allocation-calc
-from dist_core.waterfall import per_lp_bifurcation, to_d
+# Example: per-LP bifurcation from dd-allocation-calc — consumes the pushed
+# class tiers and splits them to each LP with largest-remainder footing.
+# This NEVER computes the waterfall; it reads the already-finished tiers.
+from dist_core.bifurcation import per_lp_bifurcation, to_d
 from dist_core import round_2, TOLERANCE
 result = per_lp_bifurcation(class_waterfall, lp_register)
 ```
@@ -117,34 +133,28 @@ log_start(audit_path, fund_id, dist_id, work_order)
 
 ## Test data (verified)
 
-The engine is tested against two xlsx files from the build pack:
+The pipeline is exercised from a pushed handoff fixture:
 
-- **DD-04** (waterfall): 200 LPs × 9 columns = 1,800 cells verified within $1.00. All 6 reconciliation checks pass (max variance $0.10). Class subtotals match waterfall input. Fund totals match.
+- **DD-04** (handoff): the separate waterfall agent's push, pinned to LP `$350,011,919.31` / total `$380,752,000.00`. Per-LP bifurcation splits the pushed class tiers down to 200 LPs × 9 columns = 1,800 cells; per-LP column cents foot exactly to each class tier and to the fund total via largest-remainder footing. Shipped as `examples/dd04_handoff.json`.
 
-- **DD-01** (ROC): 200 LP allocations verified against xlsx. PSP uses fund_size ($720M including GP) as denominator. Largest-remainder rounding guarantees exact footing.
+- **IA ledger**: `examples/opniscience_ia_ledger.json` (per-LP commitment, PSP, prior distributions, NAV) — `dd-validation` reconciles the register against it and `dd-close` ties capital accounts back to it.
 
 ## Skill inventory
-
-### Waterfall skills
-| Skill | Purpose |
-|-------|---------|
-| `dist-agent:wf-engine` | Run waterfall scenarios (European/American, multi-class, clawback) |
-| `dist-agent:wf-verify` | Verify waterfall calculations |
 
 ### Distribution skills
 | Skill | Purpose |
 |-------|---------|
 | `dist-agent:dd-audit-log` | Hash-chained audit trail |
-| `dist-agent:dd-intake` | Receive handoff → normalized work order |
-| `dist-agent:dd-validation` | KYC/AML/sanctions/account-floor checks |
-| `dist-agent:dd-allocation-calc` | Per-LP bifurcation (ROC + waterfall paths) |
-| `dist-agent:dd-je-booking` | Draft journal entries (2-line ROC or 11-line waterfall) |
+| `dist-agent:dd-intake` | Validate handoff contract (four triggers) → normalized work order; REJECT if any class lacks bifurcation |
+| `dist-agent:dd-validation` | KYC/AML/sanctions/eligibility/tax checks + IA-ledger reconciliation + staged IR-team KYC email |
+| `dist-agent:dd-allocation-calc` | Per-LP bifurcation — consume pushed class tiers with largest-remainder footing |
+| `dist-agent:dd-je-booking` | Draft journal entries (LP-facing legs foot) |
 | `dist-agent:dd-allocation-diff` | 100% GATE — alternate algorithm verification |
-| `dist-agent:dd-notice-draft` | Per-LP notices + ILPA statements |
-| `dist-agent:dd-approval` | Fund admin → GP dual sign-off chain |
+| `dist-agent:dd-notice-draft` | Per-LP notices + ILPA; due = notice + 3 business days; portal-upload-ready |
+| `dist-agent:dd-approval` | accountant → fund manager; actions Hold / Revise / Reject / Approve; notices release only on FM Approve |
 | `dist-agent:dd-payment` | Wire file generation (balance check HARD STOP) |
-| `dist-agent:dd-reconcile` | Settlement matching + EOD dashboard |
-| `dist-agent:dd-close` | Capital accounts, NAV, clawback ledger |
+| `dist-agent:dd-reconcile` | Settlement matching + EOD; % sent / % pending + exception reasons + actions |
+| `dist-agent:dd-close` | Capital accounts, NAV; ties capital accounts back to the IA ledger |
 | `dist-agent:dd-audit-archive` | Terminal step — verify chain, route artifacts into the numbered folder bundle, GP-leak scan, signed manifest + SEC-mapping README |
 
 
@@ -160,10 +170,10 @@ generate_step_verification_html(
     step_name="main-orchestrator",
     dist_id=dist_id,
     fund_name=fund_name,
-    inputs={"event_type": event_type, "dist_id": dist_id, "fund_id": fund_id, "workflow_path": workflow_path, "intake_mode": intake_mode},
+    inputs={"intake_trigger": intake_trigger, "dist_id": dist_id, "fund_id": fund_id, "handoff_ref": handoff_ref},
     outputs={"steps_completed": steps_completed, "final_gate": final_gate, "artifacts": list(artifact_paths.keys())},
     checks=[
-        {"name": "Workflow routing", "status": routing_status, "detail": f"Path: {workflow_path}"},
+        {"name": "Handoff contract", "status": handoff_status, "detail": f"Trigger: {intake_trigger}"},
         {"name": "All hard-stop gates", "status": final_gate, "detail": f"{steps_completed} steps completed"},
         {"name": "Audit chain integrity", "status": chain_result["valid"] and "PASS" or "FAIL", "detail": f"{chain_result['events']} events logged"},
     ],

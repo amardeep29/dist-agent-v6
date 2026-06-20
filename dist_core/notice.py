@@ -14,8 +14,13 @@ ILPA statements generated for Side Letter = Yes LPs (additional detail).
 This skill drafts notices — they are NOT sent until after payment (Step 9).
 """
 import json, os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from decimal import Decimal as D, ROUND_HALF_UP
+
+from dist_core.businessdays import add_business_days, to_date
+
+# Distribution notices are due 3 business days after the notice date.
+DUE_DATE_BUSINESS_DAYS = 3
 
 
 def to_d(val):
@@ -28,10 +33,25 @@ def round_2(val):
     return val.quantize(D("0.01"), rounding=ROUND_HALF_UP)
 
 
+def _resolve_notice_date(notice_date, value_date):
+    """
+    Determine the notice date. Falls back to value_date, then today (UTC).
+    Returns an ISO 'YYYY-MM-DD' string.
+    """
+    chosen = notice_date or value_date
+    if not chosen:
+        return datetime.now(timezone.utc).date().isoformat()
+    return to_date(chosen).isoformat()
+
+
 def draft_notice(lp_row, dist_id, fund_name, value_date, period,
-                 dist_type="waterfall_bifurcation", withholding_rate=None):
+                 dist_type="waterfall_bifurcation", withholding_rate=None,
+                 notice_date=None):
     """
     Draft a single LP distribution notice.
+
+    The payment due date is computed as notice_date + 3 business days
+    (weekends skipped). notice_date defaults to value_date, then today.
     """
     lp_id = lp_row.get("lp_id")
     name = lp_row.get("name")
@@ -43,6 +63,9 @@ def draft_notice(lp_row, dist_id, fund_name, value_date, period,
         withholding = round_2(total * to_d(withholding_rate))
     net_pay = round_2(total - withholding)
 
+    notice_date_iso = _resolve_notice_date(notice_date, value_date)
+    due_date_iso = add_business_days(notice_date_iso, DUE_DATE_BUSINESS_DAYS).isoformat()
+
     notice = {
         "notice_id": f"DN-{dist_id}-{lp_id}",
         "lp_id": lp_id,
@@ -52,6 +75,8 @@ def draft_notice(lp_row, dist_id, fund_name, value_date, period,
         "distribution_type": dist_type,
         "period": period,
         "value_date": value_date,
+        "notice_date": notice_date_iso,
+        "due_date": due_date_iso,
         "commitment": str(round_2(commitment)),
     }
 
@@ -103,7 +128,8 @@ def draft_ilpa_statement(lp_row, dist_id, fund_name, cumulative_data=None):
 
 
 def draft_all_notices(allocation, dist_id, fund_name, value_date, period,
-                      side_letter_lps=None, withholding_rate=None, output_dir=None):
+                      side_letter_lps=None, withholding_rate=None, output_dir=None,
+                      notice_date=None):
     """
     Draft notices for all LPs in the allocation.
 
@@ -112,18 +138,24 @@ def draft_all_notices(allocation, dist_id, fund_name, value_date, period,
         side_letter_lps: set of LP IDs with Side Letter = Yes
         withholding_rate: default withholding rate (per-LP overrides possible)
         output_dir: where to write notice JSONs
+        notice_date: notice issuance date (ISO str or date); defaults to
+                     value_date, then today. Drives the +3-business-day due date.
 
     Returns:
-        dict with notice count, ILPA count, notices list
+        dict with notice count, ILPA count, notices list (each with due_date)
     """
     dist_type = allocation.get("distribution_type", "waterfall_bifurcation")
     notices = []
     ilpa_statements = []
     side_letters = side_letter_lps or set()
 
+    notice_date_iso = _resolve_notice_date(notice_date, value_date)
+    due_date_iso = add_business_days(notice_date_iso, DUE_DATE_BUSINESS_DAYS).isoformat()
+
     for row in allocation.get("lp_rows", []):
         notice = draft_notice(row, dist_id, fund_name, value_date, period,
-                              dist_type, withholding_rate)
+                              dist_type, withholding_rate,
+                              notice_date=notice_date_iso)
         notices.append(notice)
 
         if row.get("lp_id") in side_letters:
@@ -133,6 +165,8 @@ def draft_all_notices(allocation, dist_id, fund_name, value_date, period,
     result = {
         "dist_id": dist_id,
         "fund_name": fund_name,
+        "notice_date": notice_date_iso,
+        "due_date": due_date_iso,
         "notice_count": len(notices),
         "ilpa_count": len(ilpa_statements),
         "drafted_at": datetime.now(timezone.utc).isoformat(),

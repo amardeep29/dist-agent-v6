@@ -107,6 +107,102 @@ def validate_lp(lp, dist_amount, lp_status=None, sanctions_list=None):
     return {"lp_id": lp_id, "name": lp.get("name"), "overall": overall, "checks": checks}
 
 
+def reconcile_to_ia_ledger(lp_register, ia_ledger):
+    """
+    Reconcile the LP register against the fund's Investor Allocation (IA) ledger.
+
+    For each LP in the register, locate the matching ledger entry by ``lp_id``
+    and compare two source-of-truth fields:
+
+      * ``commitment``           — register vs ledger
+      * ``prior_contributions``  — register vs ledger (the ledger key may also be
+                                   spelled ``prior_contributions`` or ``psp`` /
+                                   paid-in; we accept the first present)
+
+    Any field mismatch (beyond a one-cent tolerance) produces a SOFT_STOP check
+    line. An LP with no matching ledger entry produces a single SOFT_STOP line.
+    Matching fields emit a PASS line.
+
+    Args:
+        lp_register: list of LP dicts (lp_id, commitment, prior_contributions, …).
+        ia_ledger: either a list of ledger dicts (each with lp_id) or a dict
+            keyed by lp_id. Each entry carries commitment / prior_contributions.
+
+    Returns:
+        {"checks": [{lp_id, field, status, detail}, ...],
+         "status": "PASS" | "SOFT_STOP"}
+    """
+    # Normalize the ledger into a lookup keyed by lp_id.
+    if isinstance(ia_ledger, dict):
+        ledger_by_id = {str(k): v for k, v in ia_ledger.items()}
+    else:
+        ledger_by_id = {str(e.get("lp_id")): e for e in (ia_ledger or [])}
+
+    PRIOR_KEYS = ("prior_contributions", "prior_contrib", "psp", "paid_in")
+    TOL = D("0.01")
+    checks = []
+
+    def _prior(entry):
+        for k in PRIOR_KEYS:
+            if k in entry and entry[k] is not None:
+                return to_d(entry[k])
+        return None
+
+    for lp in lp_register:
+        if str(lp.get("class", "")).upper().startswith("GP"):
+            continue
+        lp_id = str(lp.get("lp_id", "UNKNOWN"))
+        entry = ledger_by_id.get(lp_id)
+
+        if entry is None:
+            checks.append({
+                "lp_id": lp_id, "field": "ledger_entry", "status": "SOFT_STOP",
+                "detail": "No matching IA-ledger entry found for this LP.",
+            })
+            continue
+
+        # commitment
+        reg_commit = to_d(lp.get("commitment", 0))
+        led_commit = to_d(entry.get("commitment", 0))
+        if abs(reg_commit - led_commit) > TOL:
+            checks.append({
+                "lp_id": lp_id, "field": "commitment", "status": "SOFT_STOP",
+                "detail": f"Register ${reg_commit:,.2f} != ledger ${led_commit:,.2f}",
+            })
+        else:
+            checks.append({
+                "lp_id": lp_id, "field": "commitment", "status": "PASS",
+                "detail": f"${reg_commit:,.2f} matches ledger",
+            })
+
+        # prior_contributions
+        reg_prior_raw = lp.get("prior_contributions", lp.get("psp"))
+        led_prior = _prior(entry)
+        if reg_prior_raw is None or led_prior is None:
+            checks.append({
+                "lp_id": lp_id, "field": "prior_contributions", "status": "SOFT_STOP",
+                "detail": ("Register prior_contributions missing"
+                           if reg_prior_raw is None
+                           else "Ledger prior_contributions missing"),
+            })
+        else:
+            reg_prior = to_d(reg_prior_raw)
+            if abs(reg_prior - led_prior) > TOL:
+                checks.append({
+                    "lp_id": lp_id, "field": "prior_contributions",
+                    "status": "SOFT_STOP",
+                    "detail": f"Register ${reg_prior:,.2f} != ledger ${led_prior:,.2f}",
+                })
+            else:
+                checks.append({
+                    "lp_id": lp_id, "field": "prior_contributions", "status": "PASS",
+                    "detail": f"${reg_prior:,.2f} matches ledger",
+                })
+
+    status = "SOFT_STOP" if any(c["status"] == "SOFT_STOP" for c in checks) else "PASS"
+    return {"checks": checks, "status": status}
+
+
 def validate_distribution(work_order, lp_rows=None, sanctions_list=None):
     """
     Validate all LPs in a distribution work order.
