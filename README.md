@@ -1,8 +1,22 @@
-# Distribution Agent
+# Distribution Agent — v4
 
 **Waterfall Engine + Per-LP Distribution Pipeline for PE Fund Operations**
 
 A skill-per-step distribution agent covering waterfall calculations and distribution workflows for private equity fund operations. Built for the Vector platform (Opniscience).
+
+## What's new in v4
+
+- **Cap-call-aligned organized output bundle** — every run is packaged into a numbered, examination-ready folder tree (LP notices, ILPA statements, TULT journal entries, investor calculations, worksheets, audit trail, reconciliation, wire files) with `manifest.json` + `manifest.sig` + an auto-generated SEC-mapping `README.md`, via `dist_core/archive.py` and the `dd-audit-archive` skill.
+- **LP-only deliverables** — GP carried interest is computed for tie-outs, JE balancing, and clawback, but is never rendered in any deliverable (`show_gp=False` default across all report generators, plus a hard-stop GP-leakage scan in the bundler).
+- **Dedicated orchestrator** — `agents/dist-agent.md` runs the workflow end to end to a signed, organized bundle.
+- **End-to-end pipeline + sample fixture** — `dist_core/pipeline.py` plus `examples/` (Opniscience VC Fund I, 200 LPs across 3 classes, DD-04 waterfall):
+
+  ```bash
+  python3 examples/make_fixture.py
+  python3 -m dist_core.pipeline --fund examples/opniscience_fund.json \
+      --lp-register examples/opniscience_lp_register.json \
+      --scenario dd04 --dist-id DD-04 --out-root output
+  ```
 
 ## Architecture
 
