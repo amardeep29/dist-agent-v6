@@ -24,6 +24,31 @@ def _badge(status):
     fg, bg = colors.get(str(status), ("#374151","#f3f4f6"))
     return f'<span style="background:{bg};color:{fg};padding:2px 10px;border-radius:4px;font-weight:600;font-size:0.85em;">{status}</span>'
 
+_MONETARY_HINTS = {
+    "amount", "total", "balance", "capital", "proceeds", "fee", "carry",
+    "penalty", "principal", "payment", "invested", "distributed", "nav",
+    "unreturned", "preferred", "profit", "residual", "catchup", "pref",
+    "roc", "gain", "loss", "cost", "price", "value", "contribution",
+    "commitment", "called", "unfunded", "payable", "receivable", "debit",
+    "credit", "withholding", "net_pay", "wire", "interest", "mgmt",
+}
+
+def _is_monetary(key):
+    """Return True if the key name suggests a dollar value."""
+    k = str(key).lower()
+    return any(h in k for h in _MONETARY_HINTS)
+
+def _smart_val(key, val):
+    """Format a value: currency for monetary keys, plain number for counts."""
+    if val is None:
+        return "—"
+    if isinstance(val, (int, float)):
+        if _is_monetary(key):
+            return _fmt(val)
+        v = float(val)
+        return f"{v:,.0f}" if v == int(v) else f"{v:,.2f}"
+    return str(val)
+
 def generate_html_report(result, output_path):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     fn = result.get("fund_name","Unknown"); sn = result.get("scenario_name",""); per = result.get("period","")
@@ -101,15 +126,15 @@ def generate_step_verification_html(step_name, dist_id, fund_name, inputs, outpu
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    # Build inputs table
+    # Build inputs table (uses _smart_val to avoid $-formatting counts)
     inp_rows = "".join(
-        f"<tr><td>{k}</td><td class='n'>{_fmt(v) if isinstance(v, (int, float)) else str(v)}</td></tr>"
+        f"<tr><td>{k}</td><td class='n'>{_smart_val(k, v)}</td></tr>"
         for k, v in (inputs or {}).items()
     )
 
-    # Build outputs table
+    # Build outputs table (uses _smart_val to avoid $-formatting counts)
     out_rows = "".join(
-        f"<tr><td>{k}</td><td class='n'>{_fmt(v) if isinstance(v, (int, float)) else str(v)}</td></tr>"
+        f"<tr><td>{k}</td><td class='n'>{_smart_val(k, v)}</td></tr>"
         for k, v in (outputs or {}).items()
     )
 
@@ -165,6 +190,113 @@ td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
 <div class="s"><h2>Outputs</h2><table><thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>{out_rows if out_rows else "<tr><td colspan='2'>No outputs recorded</td></tr>"}</tbody></table></div>
 <div class="ft">Distribution Agent v1.0.0 · Step verification · Compute only — never moves money{' · Audit: ' + audit_hash[:16] + '…' if audit_hash else ''}</div>
+</div></body></html>"""
+    with open(output_path, "w") as f: f.write(html)
+    return output_path
+
+
+# ── Workflow Summary HTML (main deliverable alongside JSON) ───────────────────
+
+def generate_workflow_summary_html(dist_id, fund_name, workflow_type, steps,
+                                    totals, output_path, audit_hashes=None):
+    """
+    Generate a workflow-level HTML dashboard — the primary HTML deliverable.
+
+    Args:
+        dist_id:       Distribution / workflow run ID
+        fund_name:     Human-readable fund name
+        workflow_type:  e.g. "Distribution", "Capital Call", "Waterfall"
+        steps:         list of dicts, each:
+                         {"name": str, "gate_status": str, "started": str,
+                          "completed": str, "summary": str,
+                          "checks_passed": int, "checks_total": int}
+        totals:        dict of summary KPIs, e.g.
+                         {"total_distributed": ..., "lp_take_away": ...,
+                          "gp_carry": ..., "lp_count": ..., "steps_completed": ...}
+        output_path:   Where to write the HTML file
+        audit_hashes:  Optional dict {step_name: hash} for audit trail references
+    Returns:
+        output_path
+    """
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    gen = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    hashes = audit_hashes or {}
+
+    # ── KPI cards ──
+    kpi_cards = ""
+    for k, v in (totals or {}).items():
+        label = k.replace("_", " ").title()
+        display = _smart_val(k, v) if isinstance(v, (int, float)) else (_badge(v) if k == "overall_gate" else str(v))
+        kpi_cards += f"<div class='k'><div class='l'>{label}</div><div class='v'>{display}</div></div>\n"
+
+    # ── Steps table ──
+    step_rows = ""
+    for i, s in enumerate(steps or [], 1):
+        name = s.get("name", "")
+        gate = s.get("gate_status", "")
+        cp = s.get("checks_passed", 0)
+        ct = s.get("checks_total", 0)
+        summary = s.get("summary", "")
+        h = hashes.get(name, "")
+        hash_cell = f"<span style='font-size:.7em;color:#64748b'>{h[:12]}…</span>" if h else "—"
+        step_rows += (
+            f"<tr><td>{i}</td><td><strong>{name}</strong></td>"
+            f"<td>{_badge(gate)}</td><td class='n'>{cp}/{ct}</td>"
+            f"<td>{summary}</td><td>{hash_cell}</td></tr>\n"
+        )
+
+    # ── Overall gate ──
+    statuses = [s.get("gate_status", "") for s in (steps or [])]
+    if "HARD_STOP" in statuses:
+        overall = "HARD_STOP"
+    elif "SOFT_STOP" in statuses:
+        overall = "SOFT_STOP"
+    elif "FAIL" in statuses:
+        overall = "FAIL"
+    elif all(s == "PASS" for s in statuses):
+        overall = "PASS"
+    else:
+        overall = "IN_PROGRESS"
+
+    total_pass = sum(1 for s in statuses if s == "PASS")
+    total_steps = len(statuses)
+
+    html = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Workflow Summary — {dist_id}</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{font-family:'Inter',-apple-system,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6;padding:2rem}}
+.c{{max-width:1100px;margin:0 auto}}
+.hd{{background:#0f172a;color:white;padding:2rem;border-radius:12px;margin-bottom:2rem}}
+.hd h1{{font-size:1.5rem;font-weight:700;margin-bottom:.5rem}}
+.hd .m{{color:#94a3b8;font-size:.9rem}}.hd .m span{{margin-right:1.5rem}}
+.s{{background:white;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;border:1px solid #e2e8f0}}
+.s h2{{font-size:1.15rem;font-weight:700;color:#0f172a;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid #e2e8f0}}
+table{{width:100%;border-collapse:collapse;font-size:.9rem}}
+th{{text-align:left;padding:.6rem .8rem;background:#f8fafc;font-weight:600;color:#475569;border-bottom:2px solid #e2e8f0}}
+td{{padding:.6rem .8rem;border-bottom:1px solid #f1f5f9}}
+.n{{text-align:right;font-variant-numeric:tabular-nums}}
+.kg{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1rem}}
+.k{{background:#f8fafc;border-radius:8px;padding:1rem;text-align:center}}
+.k .l{{font-size:.8rem;color:#64748b;margin-bottom:.25rem}}.k .v{{font-size:1.3rem;font-weight:700;color:#0f172a}}
+.bar{{height:8px;border-radius:4px;background:#e2e8f0;margin-top:1rem;overflow:hidden}}
+.bar .fill{{height:100%;border-radius:4px;background:#15803d;transition:width .3s}}
+.ft{{text-align:center;color:#94a3b8;font-size:.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0}}
+</style></head><body><div class="c">
+<div class="hd"><h1>{workflow_type} Workflow Summary</h1><div class="m">
+<span>Fund: <strong>{fund_name}</strong></span>
+<span>ID: <strong>{dist_id}</strong></span>
+<span>Generated: <strong>{gen}</strong></span>
+<span>Overall: {_badge(overall)}</span></div></div>
+<div class="kg">
+<div class="k"><div class="l">Steps Passed</div><div class="v">{total_pass}/{total_steps}</div></div>
+{kpi_cards}
+</div>
+<div class="bar"><div class="fill" style="width:{(total_pass/max(total_steps,1))*100:.0f}%"></div></div>
+<div class="s"><h2>Step-by-Step Results</h2>
+<table><thead><tr><th>#</th><th>Step</th><th>Gate</th><th>Checks</th><th>Summary</th><th>Audit</th></tr></thead>
+<tbody>{step_rows if step_rows else "<tr><td colspan='6'>No steps recorded</td></tr>"}</tbody></table></div>
+<div class="ft">Distribution Agent v1.0.0 · Workflow summary · Compute only — never moves money</div>
 </div></body></html>"""
     with open(output_path, "w") as f: f.write(html)
     return output_path
