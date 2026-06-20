@@ -1,8 +1,9 @@
 """
 dist_core — Pinned, deterministic math library for the Distribution Agent.
 
-Covers both waterfall engine (European/American, class-level, clawback)
-and distribution pipeline (LP bifurcation, JE generation, verification).
+Covers the distribution pipeline (per-LP bifurcation, JE generation,
+verification). This agent never computes the waterfall — it consumes a
+completed handoff.
 
 All arithmetic uses Decimal with ROUND_HALF_UP and precision 28.
 Functions are called by the thin wrappers each skill writes;
@@ -11,7 +12,7 @@ the wrappers are hashed and logged to the audit trail.
 
 __version__ = "1.0.0"
 __all__ = [
-    "waterfall", "bifurcation", "journal", "verify", "audit",
+    "bifurcation", "journal", "verify", "audit",
     "intake", "validation", "notice", "approval", "payment",
     "reconcile", "close",
 ]
