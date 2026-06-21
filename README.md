@@ -1,4 +1,4 @@
-# Distribution Agent — v4
+# Distribution Agent — v5
 
 **Handoff-First Per-LP Distribution Pipeline for PE Fund Operations**
 
