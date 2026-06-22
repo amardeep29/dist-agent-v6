@@ -179,10 +179,12 @@ def _alloc_rows_for_report(lp_rows):
             "roc": float(to_d(r.get("roc", 0))),
             "pref_return": float(to_d(r.get("pref", 0))),
             "lp_gain": float(to_d(r.get("gain_gross", 0))),
-            # GP columns present for completeness; report drops them at show_gp=False.
-            "gp_catchup": float(to_d(r.get("gp_catchup", 0))),
+            # GP columns shown in the calc/verification output (fund-admin feedback).
+            # Displayed as positive magnitudes (allocations TO the GP); the signed
+            # values live in the scratch primary used by the diff gate.
+            "gp_catchup": abs(float(to_d(r.get("gp_catchup", 0)))),
             "mgmt_fees": float(to_d(r.get("mgmt_fees", 0))),
-            "gp_carry": float(to_d(r.get("gp_carry", 0))),
+            "gp_carry": abs(float(to_d(r.get("gp_carry", 0)))),
             "lp_carry": float(to_d(r.get("lp_carry", 0))),
             "total_lp": float(to_d(r.get("total_lp_take_away", 0))),
             "gp_portion": float(to_d(r.get("gp_portion_ref", 0))),
@@ -190,16 +192,21 @@ def _alloc_rows_for_report(lp_rows):
     return out
 
 
-def _class_totals_for_report(subtotals):
+def _class_totals_for_report(alloc_rows):
+    """Sum every report column per class from the footed allocation rows.
+
+    Includes GP columns (catch-up, carry, portion) so the calculation /
+    verification output's class subtotals match the per-LP rows now that
+    carried interest + catch-up are displayed.
+    """
+    cols = ("commitment", "roc", "pref_return", "lp_gain", "gp_catchup",
+            "mgmt_fees", "gp_carry", "lp_carry", "total_lp", "gp_portion")
     out = {}
-    for cls, vals in (subtotals or {}).items():
-        out[cls] = {
-            "commitment": None,
-            "roc": float(to_d(vals.get("roc", 0))),
-            "pref_return": float(to_d(vals.get("pref", 0))),
-            "lp_carry": float(to_d(vals.get("lp_carry", 0))),
-            "total_lp": float(to_d(vals.get("lp_take_away", 0))),
-        }
+    for r in (alloc_rows or []):
+        cls = r.get("class_name") or "—"
+        agg = out.setdefault(cls, {c: 0.0 for c in cols})
+        for c in cols:
+            agg[c] += float(r.get(c, 0) or 0)
     return out
 
 
@@ -459,18 +466,25 @@ def run_distribution(handoff_path, ia_ledger_path, out_root):
 
     # calculation_report.html + allocation_schedule.xlsx -> 04 (LP-only).
     alloc_rows = _alloc_rows_for_report(allocation["lp_rows"])
-    class_totals = _class_totals_for_report(allocation.get("class_subtotals"))
+    class_totals = _class_totals_for_report(alloc_rows)
+    # Carried interest (GP portion) + catch-up are now shown in the calc /
+    # verification output (fund-admin feedback), so include their fund totals.
+    _csum = lambda k: float(round_2(sum(to_d(r.get(k, 0)) for r in alloc_rows)))
     fund_totals = {
         "total_distributed": float(round_2(to_d(raw_handoff["total_lp"]))),
         "total_lp": float(round_2(sum_lp)),
+        "gp_catchup": _csum("gp_catchup"),
+        "mgmt_fees": _csum("mgmt_fees"),
+        "gp_carry": _csum("gp_carry"),
+        "gp_portion": _csum("gp_portion"),
         "tie_out_variance": 0.0,
     }
     generate_calculation_report_html(
         dist_id, fund_name, "waterfall", alloc_rows, class_totals, fund_totals,
-        os.path.join(run_dir, "calculation_report.html"))
+        os.path.join(run_dir, "calculation_report.html"), show_gp=True)
     generate_allocation_xlsx(
         dist_id, fund_name, "waterfall", alloc_rows, class_totals, fund_totals,
-        os.path.join(run_dir, "allocation_schedule.xlsx"))
+        os.path.join(run_dir, "allocation_schedule.xlsx"), show_gp=True)
     _record_step("dd-allocation-calc", "PASS",
                  f"Per-LP 9-column bifurcation footed; ΣLP=${round_2(sum_lp):,}.")
 
@@ -529,13 +543,17 @@ def run_distribution(handoff_path, ia_ledger_path, out_root):
     audit.log_notice_draft(audit_path, fund_id, dist_id,
                            notices["notice_count"], notices["ilpa_count"])
 
-    # Build a lookup of register entries for entity/wire/prior data.
+    # Build a lookup of register entries for entity/wire/prior data, and of the
+    # footed allocation rows for the per-LP GP catch-up + carried interest shown
+    # on the notice (fund-admin feedback). GP shown as positive magnitudes.
     reg_by_id = {lp["lp_id"]: lp for lp in lp_register}
+    alloc_by_id = {r["lp_id"]: r for r in allocation["lp_rows"]}
     due_date = notices["due_date"]
 
     for n in notices["notices"]:
         lp_id = n["lp_id"]
         reg = reg_by_id.get(lp_id, {})
+        ar = alloc_by_id.get(lp_id, {})
         bd = n.get("breakdown", {})
         notice_data = {
             "notice_date": n.get("notice_date"),
@@ -551,12 +569,17 @@ def run_distribution(handoff_path, ia_ledger_path, out_root):
             "prior_contributions": float(to_d(reg.get("prior_contributions", 0))),
             "this_distribution": float(to_d(bd.get("gross_distribution", 0))),
             "wire_ref": reg.get("wire_ref", n.get("notice_id")),
+            # GP portion (informational on the notice): catch-up + carried interest.
+            "gp_catchup": abs(float(to_d(ar.get("gp_catchup", 0)))),
+            "gp_carry": abs(float(to_d(ar.get("gp_carry", 0)))),
+            "gp_portion": float(to_d(ar.get("gp_portion_ref", 0))),
         }
         slug = _slug(lp_id)
         generate_notice_html(dist_id, fund_name, n.get("lp_name"),
                              reg.get("name", n.get("lp_name")),
                              notice_data,
-                             os.path.join(run_dir, f"notice_{slug}.html"))
+                             os.path.join(run_dir, f"notice_{slug}.html"),
+                             show_gp=True)
 
     # ILPA -> 02 (side-letter LPs only); LP-only renderer.
     for ilpa in notices["ilpa_statements"]:

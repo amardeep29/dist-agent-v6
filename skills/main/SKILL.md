@@ -13,7 +13,7 @@ This is the **entry point** for the downstream distribution pipeline. It receive
 
 > **Compute and report only — never posts journal entries, never moves money, never sends notices.** Every output is a draft deliverable staged for human review.
 
-> **All rendered output shows LP distribution figures only.** GP carried interest, GP catch-up, and GP payable legs are present in the pushed handoff and are used wherever correctness requires them (per-LP bifurcation, JE balancing, tie-outs) but are redacted from every deliverable — they survive only in memory and the audit chain. The final deliverable is an organized, signed bundle (numbered folder taxonomy) produced by `dd-audit-archive`.
+> **GP economics policy.** The **calculation / verification output** (calculation report + allocation schedule) and the **LP-facing notices** show the full per-LP bifurcation **including GP catch-up and carried interest (GP portion)**, matching the verification workbook. Every **other** deliverable (EOD reconciliation, workflow/handoff summaries, journal entries, work order, close) shows LP distribution figures only. The bundler's GP-leak scan exempts the calc/allocation/notice deliverables and still HARD-STOPs on GP economics in any other file. The final deliverable is an organized, signed bundle produced by `dd-audit-archive`.
 
 ## Architecture
 

@@ -54,8 +54,10 @@ def test_gp_value_leak_hard_stops():
         audit_path = os.path.join(base, "events.json")
         _build_valid_audit_log(audit_path)
 
-        # A notice-style HTML deliverable that LEAKS a GP carry figure.
-        leak = os.path.join(run_dir, "notice_LP001.html")
+        # A NON-exempt deliverable (EOD report) that LEAKS a GP carry figure.
+        # (calc/allocation/notices are intentionally GP-bearing and exempt;
+        # everything else must still HARD-STOP on GP leakage.)
+        leak = os.path.join(run_dir, "eod_report.html")
         with open(leak, "w") as f:
             f.write("<html><body><p>GP Carry: $10,637,783.75</p></body></html>")
 
@@ -67,6 +69,31 @@ def test_gp_value_leak_hard_stops():
             raised = True
             assert "GP LEAKAGE DETECTED" in str(exc), str(exc)
         assert raised, "expected RuntimeError on GP-value leak, none raised"
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def test_intended_gp_deliverables_exempt():
+    """calc/allocation/notice deliverables may carry GP and must NOT hard-stop."""
+    base = tempfile.mkdtemp()
+    try:
+        run_dir = _make_run_dir(base)
+        audit_path = os.path.join(base, "events.json")
+        _build_valid_audit_log(audit_path)
+
+        # Intended GP-bearing deliverables — must be exempt from the scan.
+        with open(os.path.join(run_dir, "calculation_report.html"), "w") as f:
+            f.write("<html><body><p>GP Carry: $10,637,783.75</p>"
+                    "<p>GP Catch-up: $11,034,122.60</p></body></html>")
+        with open(os.path.join(run_dir, "notice_LP001.html"), "w") as f:
+            f.write("<html><body><p>Carried Interest (GP portion): $123.45</p>"
+                    "<p>GP Catch-up: $67.89</p></body></html>")
+
+        manifest = archive.build_distribution_bundle(run_dir, audit_path, META,
+                                                     output_root=base)
+        archived = {os.path.basename(e["path"]) for e in manifest["files"]}
+        assert "calculation_report.html" in archived
+        assert "notice_LP001.html" in archived
     finally:
         shutil.rmtree(base, ignore_errors=True)
 
@@ -146,6 +173,7 @@ def test_sibling_scratch_never_ingested():
 
 def main():
     test_gp_value_leak_hard_stops()
+    test_intended_gp_deliverables_exempt()
     test_zero_and_control_flags_do_not_stop()
     test_sibling_scratch_never_ingested()
     print("ALL PASS")

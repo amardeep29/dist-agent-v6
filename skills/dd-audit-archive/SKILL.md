@@ -98,7 +98,7 @@ Archive/<YYYY>/<DD-ID>/
 
 ## GP-leakage HARD STOP
 
-Defense in depth on the GP-redaction requirement: the bundler scans every human-readable deliverable it copies (HTML/XLSX/JSON) for GP labels — "GP Carry", "Carried Interest", "GP Take", "GP Portion", "GP Catch". If any is found, the archive **HARD STOPs** and no bundle is produced. Upstream steps already render with `show_gp=False`; this scan guarantees a leak never reaches an examiner.
+Defense in depth on the GP-economics policy: the bundler scans every human-readable deliverable it copies (HTML/XLSX/JSON) for GP labels — "GP Carry", "Carried Interest", "GP Take", "GP Portion", "GP Catch". The **calculation report, allocation schedule, and per-LP notices are exempt** — GP catch-up + carried interest are intentionally shown there (verification-workbook parity). A GP value/label found in **any other** deliverable HARD-STOPs the archive and no bundle is produced. The scan is value-aware: bare field names, zero-valued GP fields, and audit control flags (e.g. `gp_redaction_verified`) never trip it.
 
 ## Deliverable
 

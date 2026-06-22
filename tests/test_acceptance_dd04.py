@@ -167,6 +167,14 @@ def main():
             for fn in files:
                 if fn == "events.jsonl":
                     continue
+                _fl = fn.lower()
+                # Calc/verification output, allocation schedule, and notices
+                # INTENTIONALLY show GP catch-up + carried interest (fund-admin
+                # requirement) — exempt from the unintended-leak grep.
+                if (_fl.startswith("calculation_report.")
+                        or _fl.startswith("allocation_schedule.")
+                        or _fl.startswith("notice_")):
+                    continue
                 full = os.path.join(root, fn)
                 ext = os.path.splitext(fn)[1].lower()
                 if ext == ".xlsx":
@@ -194,7 +202,18 @@ def main():
                         gp_hits += 1
                         print(f"  [GP LEAK] {folder}/{fn}: '{label}'")
                         break
-    check("l", "GP-label grep over bundle folders 01-09 == 0", gp_hits == 0)
+    check("l", "GP-label grep over NON-intended deliverables (excl calc/alloc/notices) == 0",
+          gp_hits == 0)
+
+    # ── (m) carried interest (GP portion) + catch-up SHOWN in calc + notices ──
+    calc_html = open(os.path.join(bundle, "04_Investor_Calculations",
+                                  "calculation_report.html"),
+                     encoding="utf-8").read().lower()
+    calc_gp_ok = ("gp catch-up" in calc_html) and ("gp carry" in calc_html)
+    nl = notice_html.lower()
+    notice_gp_ok = ("gp catch-up" in nl) and ("carried interest" in nl)
+    check("m", "carried interest + catch-up shown in calc report AND LP notices",
+          calc_gp_ok and notice_gp_ok)
 
     # ── Report ────────────────────────────────────────────────────────────────
     print("\n" + "=" * 72)

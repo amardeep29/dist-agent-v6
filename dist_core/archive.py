@@ -591,8 +591,18 @@ def build_distribution_bundle(run_dir, audit_path, meta, output_root=None):
                 })
 
         # GP-leakage scan on human-readable deliverables (HARD STOP on hit).
+        # The calculation/verification output, the allocation schedule, and the
+        # per-LP notices INTENTIONALLY display GP catch-up + carried interest
+        # (fund-admin requirement), so they are exempt. Every OTHER deliverable
+        # (EOD, summaries, JE, work order, close, etc.) must still omit GP.
         ext = os.path.splitext(basename)[1].lower()
-        if ext in _SCAN_EXTS:
+        _bl = basename.lower()
+        _gp_intended = (
+            _bl.startswith("calculation_report.")
+            or _bl.startswith("allocation_schedule.")
+            or _bl.startswith("notice_")
+        )
+        if ext in _SCAN_EXTS and not _gp_intended:
             hit = _scan_for_gp_leakage(dest_path, ext)
             if hit is not None:
                 token, line_no = hit

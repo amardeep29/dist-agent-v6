@@ -117,6 +117,24 @@ def generate_notice_html(dist_id, fund_name, lp_name, lp_entity,
             f"<tr class='t'><td>Net Payment Due</td><td class='n'>{_fmt(nd.get('net_payment'))}</td></tr>"
         )
 
+    # -- GP allocation (informational) — carried interest + catch-up --
+    # Shown on the notice when show_gp=True (fund-admin feedback). These are the
+    # GP's portion for this LP and are NOT part of the LP's Net Payment Due.
+    gp_section = ""
+    if show_gp:
+        _gpc = nd.get("gp_catchup")
+        _gpcarry = nd.get("gp_carry")
+        _gpp = nd.get("gp_portion")
+        if any(v not in (None, 0, 0.0) for v in (_gpc, _gpcarry, _gpp)):
+            gp_section = (
+                '<div class="s"><h2>GP Allocation (informational)</h2>'
+                '<table><thead><tr><th>Component</th><th class="n">Amount</th></tr></thead><tbody>'
+                f"<tr><td>GP Catch-up</td><td class='n'>{_fmt(_gpc)}</td></tr>"
+                f"<tr><td>Carried Interest (GP portion)</td><td class='n'>{_fmt(_gpcarry)}</td></tr>"
+                f"<tr class='t'><td>Total GP Portion</td><td class='n'>{_fmt(_gpp)}</td></tr>"
+                "</tbody></table></div>"
+            )
+
     # -- Capital account rows --
     cap_rows = (
         f"<tr><td>Prior Contributions</td><td class='n'>{_fmt(nd.get('prior_contributions'))}</td></tr>"
@@ -166,6 +184,7 @@ def generate_notice_html(dist_id, fund_name, lp_name, lp_entity,
 <div class="s"><h2>Your Allocation</h2>
 <table><thead><tr><th>Amount Type</th><th class="n">Amount</th></tr></thead>
 <tbody>{alloc_rows}</tbody></table></div>
+{gp_section}
 <div class="s"><h2>Capital Account Update</h2>
 <table><thead><tr><th>Line Item</th><th class="n">Balance</th></tr></thead>
 <tbody>{cap_rows}</tbody></table></div>

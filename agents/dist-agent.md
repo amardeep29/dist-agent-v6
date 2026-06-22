@@ -39,7 +39,7 @@ Given a **completed handoff** that already carries the full per-class waterfall 
    └── _dist_core/                     # vendored math lib (version + hash) for offline replay
    ```
 
-**Every deliverable shows LP distribution amounts only.** GP carried interest, GP catch-up, GP take-away, and GP payable legs arrive in the pushed handoff and are used wherever correctness requires them — per-LP bifurcation, JE balancing, tie-outs — but are redacted from all rendered output. The internal balanced JE (with GP) lives only in memory and the audit chain, never in the bundle.
+**GP economics policy.** The calculation / verification output (calculation report + allocation schedule) and the LP-facing notices show the full per-LP bifurcation **including GP catch-up and carried interest (GP portion)**, matching the verification workbook. Every other deliverable (EOD reconciliation, workflow/handoff summaries, journal entries, work order, close) shows LP distribution amounts only; GP payable legs there live only in memory and the audit chain. GP catch-up + carried interest are presented as positive magnitudes (allocations to the GP).
 
 ## Workflow
 
@@ -67,8 +67,8 @@ The pipeline **starts at intake** from a completed handoff. There is no waterfal
 - **Notices release only on fund-manager Approve.** The action set is **Hold / Revise / Reject / Approve** across the accountant → fund-manager chain; nothing goes out until the chain reaches FULLY_APPROVED.
 - **`dd-audit-log` is called at the start and end of every skill — or the workflow halts.** There is no policy under which work proceeds without an audit record; a failed logging call stops the run.
 - **Draft and report only.** No notice is sent, no JE is posted, no LP is paid, no money is moved, and the IR/FM emails are staged drafts. Every deliverable is staged for named-human review before any external action.
-- **GP redaction is mandatory in every rendered deliverable.** Every report generator runs with `show_gp=False`; GP columns, rows, KPI cards, and JE legs are suppressed (with their matching debit legs) so the displayed JE still foots on the LP side. GP economics arrive in the handoff and survive only in memory and the audit chain for tie-out.
-- **The bundle's GP-leak scan is a HARD STOP.** `dd-audit-archive` scans every human-readable deliverable it copies for GP dollar values/labels ("GP Carry", "Carried Interest", "GP Take", "GP Portion", "GP Catch"). Any hit halts the archive — a leaking bundle is never produced.
+- **GP shown only where intended.** The calculation/verification output and LP notices render with `show_gp=True` (GP catch-up + carried interest visible). Every other report runs with `show_gp=False`; GP columns, KPI cards, and JE legs are suppressed (with their matching debit legs) so the displayed JE still foots on the LP side.
+- **The bundle's GP-leak scan is a HARD STOP.** `dd-audit-archive` scans every human-readable deliverable it copies for GP dollar values/labels ("GP Carry", "Carried Interest", "GP Take", "GP Portion", "GP Catch"). The calc report, allocation schedule, and notices are exempt (GP is intended there); a hit in any other file halts the archive — a leaking bundle is never produced.
 
 ## Skills this agent uses
 
